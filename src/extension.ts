@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { manage, readProfile } from './manage';
+import { Runner } from './launch';
 import type { Launcher } from './model';
 
 const presets = ['claude', 'codex', 'terminal'] as const;
@@ -17,19 +18,9 @@ async function refreshButtons(): Promise<void> {
   )));
 }
 
-function open(launcher: Launcher) {
-  if (!vscode.workspace.isTrusted || !launcher.enabled) return;
-  const uri = vscode.window.activeTextEditor?.document.uri;
-  const folder = (uri && vscode.workspace.getWorkspaceFolder(uri)) || vscode.workspace.workspaceFolders?.[0];
-  const terminal = vscode.window.createTerminal({
-    name: launcher.name, cwd: folder?.uri, location: { viewColumn: vscode.ViewColumn.Beside },
-    ...(launcher.mode === 'executable' ? {shellPath: launcher.command, shellArgs: launcher.args} : {})
-  });
-  if (launcher.mode === 'shell') terminal.sendText(launcher.command);
-  terminal.show();
-}
-
 export function activate(context: vscode.ExtensionContext) {
+  const runner = new Runner();
+  context.subscriptions.push(runner);
   const register = (id: string, action: () => unknown) => {
     context.subscriptions.push(vscode.commands.registerCommand(`terminalLaunchers.${id}`, async () => {
       try {
@@ -42,22 +33,39 @@ export function activate(context: vscode.ExtensionContext) {
   for (const id of presets) {
     register(id, () => {
       const launcher = readProfile().launchers.find(item => item.id === id && item.enabled);
-      if (launcher) return open(launcher);
+      if (launcher) return runner.launch(launcher);
       void vscode.window.showInformationMessage('This preset is hidden. Open Manage Launchers to enable it.');
     });
   }
+  const chooseLayout = async () => {
+    const {layouts} = readProfile();
+    if (!layouts.length) {
+      const edit = await vscode.window.showInformationMessage('Create a layout to choose its launch order and final focus.', 'Manage Launchers');
+      if (edit) return manage();
+      return;
+    }
+    const picked = await vscode.window.showQuickPick(layouts.map(layout => ({
+      label: layout.name, description: `${layout.launchers.length} launchers`, id: layout.id
+    })), { title: 'Open Layout', placeHolder: 'Choose a terminal layout' });
+    if (!picked) return;
+    const profile = readProfile();
+    const layout = profile.layouts.find(item => item.id === picked.id);
+    if (layout) await runner.layout(layout, profile);
+  };
+  register('layout', chooseLayout);
   register('manage', manage);
   register('pick', async () => {
     const items = readProfile().launchers.filter(item => item.enabled).map(item => ({
       label: `$(${item.icon}) ${item.name}`, description: item.mode, id: item.id
     }));
     const picked = await vscode.window.showQuickPick([
-      ...items, {label: '$(settings-gear) Manage Launchers…', id: null}
+      ...items, {label: '$(layout) Open Layout…', id: ''}, {label: '$(settings-gear) Manage Launchers…', id: null}
     ], {title: 'Open Launcher', placeHolder: 'Choose a terminal launcher'});
     if (!picked) return;
     if (picked.id === null) return manage();
+    if (picked.id === '') return chooseLayout();
     const current = readProfile().launchers.find(item => item.enabled && item.id === picked.id);
-    if (current) return open(current);
+    if (current) return runner.launch(current);
   });
   context.subscriptions.push(vscode.workspace.onDidChangeConfiguration(event => {
     if (event.affectsConfiguration('terminalLaunchers.profile')) void refreshButtons();
