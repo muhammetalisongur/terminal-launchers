@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import * as path from 'node:path';
 import { constants, promises as fs } from 'node:fs';
 import type { Launcher, Layout, Profile } from './model';
+import { requireLiteralTerminalValue } from './model';
 
 const guides = {
   claude: 'https://code.claude.com/docs/en/setup',
@@ -56,6 +57,7 @@ async function workingDirectory(launcher: Launcher, from: Origin): Promise<vscod
       }
       break;
     case 'custom': {
+      requireLiteralTerminalValue(launcher.directory, 'Custom directory');
       if (!absolutePath(launcher.directory, process.platform)) {
         throw new Error('Enter an absolute custom directory on the terminal host in Manage Launchers.');
       }
@@ -69,6 +71,7 @@ async function workingDirectory(launcher: Launcher, from: Origin): Promise<vscod
       break;
   }
   if (cwd) {
+    requireLiteralTerminalValue(cwd.fsPath, 'Working directory');
     const info = await vscode.workspace.fs.stat(cwd).then(value => value, () => undefined);
     if (!info || !(info.type & vscode.FileType.Directory)) throw new Error('The selected working directory is missing or inaccessible.');
   }

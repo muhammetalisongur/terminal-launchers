@@ -28,7 +28,7 @@ try {
 const { Runner, absolutePath, cliCandidates } = runnerModule;
 
 function uri(value, scheme = 'file', authority = '') {
-  return { path: value, scheme, authority, toString: () => `${scheme}://${authority}${value}` };
+  return { path: value, fsPath: value, scheme, authority, toString: () => `${scheme}://${authority}${value}` };
 }
 
 const preset = (overrides = {}) => ({
@@ -102,6 +102,14 @@ test('custom cwd uses the host filesystem and rejects missing locations and non-
   await assert.rejects(runner.launch(custom(__filename)), /inaccessible/i);
   await assert.rejects(runner.launch(custom(path.join(__filename, 'missing'))), /inaccessible/i);
   assert.equal(created.length, 1);
+});
+
+test('folder URIs and custom paths containing VS Code variables never reach terminal creation', async () => {
+  const directory = '/some/${workspaceFolderBasename}';
+  api.workspace.workspaceFolders = [{ name: 'Project', uri: uri(directory, 'vscode-remote', 'test') }];
+  await assert.rejects(runner.launch(preset()), /variable expression/i);
+  await assert.rejects(runner.launch(preset({ cwd: 'custom', directory })), /variable expression/i);
+  assert.equal(created.length, 0);
 });
 
 test('Windows, Linux and macOS paths follow host syntax; PATH probing ignores relative directories', () => {

@@ -37,10 +37,11 @@
   "scripts": {
     "build": "tsc -p .",
     "typecheck": "tsc -p . --noEmit",
-    "lint": "biome lint src test",
+    "lint": "biome lint src test integration",
     "test": "npm run build && node --test",
     "vscode:prepublish": "npm run build",
-    "package": "vsce package --no-dependencies --out terminal-launchers.vsix"
+    "package": "vsce package --no-dependencies --out terminal-launchers.vsix",
+    "smoke": "npm run package && pwsh -NoProfile -File scripts/smoke.ps1 -Vsix terminal-launchers.vsix && pwsh -NoProfile -File scripts/smoke.ps1 -Vsix terminal-launchers.vsix -Restricted"
   },
   "devDependencies": {
     "typescript": "5.9.3",
