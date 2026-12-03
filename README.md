@@ -45,12 +45,22 @@ For each launcher you can set:
 | Location | Beside the current editor (default), current editor group, terminal panel |
 | Working directory | Active file's workspace folder (default), a workspace folder you choose at launch, the active file's directory, or a custom absolute path |
 | On launch | Create a new terminal, or focus a terminal this launcher already opened |
-| Icon and color | A built-in VS Code icon and a terminal ANSI color |
+| Icon and color | A built-in VS Code icon and a terminal ANSI color, or your own image (see below) |
 | Visibility | Hide a launcher, including the three presets, without deleting it |
 
 You can also duplicate, reorder and delete launchers. The manager validates every field before saving and explains what to change.
 
 ![Editing the Claude launcher field by field](media/screenshots/edit-launcher.png)
+
+### Your own icon images
+
+Choose **Icon → Choose Image File…** to use any PNG, SVG, JPEG, GIF or WebP up to 16 KiB as the launcher's icon on terminal tabs and in the picker. A 64×64 PNG or an SVG logo fits easily. For example, you can use a logo for a CLI you have the right to use.
+
+The image is copied into the launcher's settings as embedded data, not stored as a file path. Settings Sync and profile exports therefore carry it to your other machines, where it appears without any extra files. Each machine writes the image once into the extension's own storage folder. If the image cannot be used, the launcher falls back to its built-in icon.
+
+Toolbar buttons cannot use your images, because VS Code requires toolbar icons to be part of the published extension. They keep their built-in icons.
+
+![A terminal tab showing an image icon chosen in Manage Launchers](media/screenshots/image-icon.png)
 
 ### Examples
 
@@ -86,7 +96,7 @@ All launchers and layouts are stored in one setting, `terminalLaunchers.profile`
 - **Workspace profile**: stored in `.vscode/settings.json` or the `.code-workspace` file. In a trusted workspace it **replaces** the user profile entirely; the two lists are not merged. Use **Edit Workspace Profile** in the manager to create one and **Remove Workspace Override** to return to the user profile.
 - With no profile, the built-in presets are used.
 
-Settings Sync carries commands and settings, not tools. On a new machine, install the CLIs you use and check custom directories, which are machine-specific. Do not put tokens or passwords in commands; reference environment variables instead (`$API_TOKEN`, `%API_TOKEN%`).
+Settings Sync carries commands, settings and embedded icon images, not tools. On a new machine, install the CLIs you use and check custom directories, which are machine-specific. Do not put tokens or passwords in commands; reference environment variables instead (`$API_TOKEN`, `%API_TOKEN%`).
 
 ### Import and export
 

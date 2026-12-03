@@ -1,8 +1,9 @@
 import * as vscode from 'vscode';
 import * as path from 'node:path';
 import { constants, promises as fs } from 'node:fs';
+import { createHash } from 'node:crypto';
 import type { Launcher, Layout, Profile } from './model';
-import { requireLiteralTerminalValue } from './model';
+import { decodeImage, requireLiteralTerminalValue } from './model';
 
 const guides = {
   claude: 'https://code.claude.com/docs/en/setup',
@@ -110,12 +111,30 @@ async function cliReady(launcher: Launcher): Promise<boolean> {
   return action === run;
 }
 
+// Settings carry the image itself. Each machine writes it once into the extension's own storage,
+// named by content hash. Any failure falls back to the launcher's product icon instead of blocking the launch.
+export async function terminalIcon(launcher: Launcher, storage: string): Promise<vscode.Uri | vscode.ThemeIcon> {
+  if (launcher.iconImage) {
+    try {
+      const { extension, bytes } = decodeImage(launcher.iconImage);
+      const file = path.join(storage, 'icons', `${createHash('sha256').update(bytes).digest('hex').slice(0, 32)}.${extension}`);
+      if (!(await fs.stat(file).then(info => info.size === bytes.length, () => false))) {
+        await fs.mkdir(path.dirname(file), { recursive: true });
+        await fs.writeFile(file, bytes);
+      }
+      return vscode.Uri.file(file);
+    } catch { /* Use the product icon. */ }
+  }
+  return new vscode.ThemeIcon(launcher.icon);
+}
+
 function requireTrust(): void {
   if (!vscode.workspace.isTrusted) throw new Error('Terminal Launchers requires a trusted workspace to open terminals.');
 }
 
 type Prepared = {
   launcher: Launcher;
+  icon: vscode.Uri | vscode.ThemeIcon;
   cwd: vscode.Uri | string | undefined;
   key: string;
 };
@@ -142,6 +161,8 @@ async function waitForStartup(terminal: vscode.Terminal): Promise<void> {
 }
 
 export class Runner implements vscode.Disposable {
+  constructor(private readonly storage: string) {}
+
   private readonly owned = new Map<string, vscode.Terminal[]>();
   private readonly layouts = new Set<string>();
   private readonly close = vscode.window.onDidCloseTerminal(closed => {
@@ -167,10 +188,10 @@ export class Runner implements vscode.Disposable {
     if (cwd === null) return;
     const key = JSON.stringify([launcher.id, cwd?.toString()]);
     if ((!launcher.reuse || !this.owned.has(key)) && !await cliReady(launcher)) return;
-    return { launcher, cwd, key };
+    return { launcher, cwd, key, icon: await terminalIcon(launcher, this.storage) };
   }
 
-  private open({ launcher, cwd, key }: Prepared, from: Origin, preserveFocus: boolean): vscode.Terminal {
+  private open({ launcher, cwd, key, icon }: Prepared, from: Origin, preserveFocus: boolean): vscode.Terminal {
     requireTrust();
     const terminals = this.owned.get(key) ?? [];
     const existing = terminals.at(-1);
@@ -179,7 +200,7 @@ export class Runner implements vscode.Disposable {
     const terminal = vscode.window.createTerminal({
       name: launcher.name,
       cwd,
-      iconPath: new vscode.ThemeIcon(launcher.icon),
+      iconPath: icon,
       color: launcher.color ? new vscode.ThemeColor(launcher.color) : undefined,
       isTransient: true,
       location: launcher.location === 'panel' ? vscode.TerminalLocation.Panel : {

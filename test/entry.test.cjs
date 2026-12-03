@@ -33,14 +33,14 @@ function host() {
     Module._load = function(request, ...rest) {
       if (request === 'vscode') return api;
       if (request === './manage') return {readProfile: () => structuredClone(profile)};
-      if (request === './launch') return {Runner: FakeRunner};
+      if (request === './launch') return {Runner: FakeRunner, terminalIcon: async item => ({id: item.icon})};
       return load.call(this, request, ...rest);
     };
     extension = require(file);
   } finally {
     Module._load = load;
   }
-  return {api, profile, errors, launches, activate: () => extension.activate({subscriptions: []}),
+  return {api, profile, errors, launches, activate: () => extension.activate({subscriptions: [], globalStorageUri: {fsPath: '/storage'}}),
     invoke: id => handlers.get(`terminalLaunchers.${id}`)()};
 }
 

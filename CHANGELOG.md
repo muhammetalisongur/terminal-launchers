@@ -15,4 +15,5 @@ First release candidate.
 - Reuse of terminals created by this extension only; reuse focuses and never sends a second command.
 - Layouts that open launchers in order and focus a chosen member, with a guard against duplicate sets.
 - Versioned JSON import with preview and export; user and workspace profiles.
+- Custom icon images (up to 16 KiB) embedded in settings, so Settings Sync and exports carry them to other machines.
 - Disabled in Restricted Mode; VS Code `${…}` variables rejected in executable paths, arguments and directories.

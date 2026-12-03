@@ -30,6 +30,7 @@ It verifies these behaviours in the real workbench:
 - executable mode and shell mode commands run from the picker and report their exit codes;
 - a missing custom directory stops the launch before a terminal is created;
 - a layout opens members in order, focuses the chosen member and a repeated request adds no duplicate set;
+- an image embedded in settings is written to extension storage and used as the terminal tab icon;
 - with `-Restricted`, the extension is disabled and no command or terminal is available.
 
 ## Not verified on real hosts

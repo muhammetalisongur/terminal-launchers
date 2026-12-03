@@ -67,4 +67,13 @@ exports.run = async () => {
     await delay(300);
   }
   await manage;
+
+  // A launcher with an image icon stored in settings; the project's own logo stands in for any user image.
+  const logo = await fs.readFile(path.join(__dirname, '..', 'media', 'logo.svg'));
+  profile.launchers[2] = { ...profile.launchers[2], name: 'Build Shell', iconImage: `data:image/svg+xml;base64,${logo.toString('base64')}` };
+  await vscode.workspace.getConfiguration('terminalLaunchers').update('profile', profile, vscode.ConfigurationTarget.Global);
+  await vscode.window.showTextDocument(doc, vscode.ViewColumn.One);
+  await vscode.commands.executeCommand('terminalLaunchers.terminal');
+  await delay(1500);
+  await capture('image-icon');
 };

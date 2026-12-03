@@ -152,6 +152,19 @@ exports.run = async () => {
     await until('layout focus', () => vscode.window.activeTerminal?.name === 'Layout One');
     assert.equal(tabs.all.length, 2);
     report.push('A layout opened its members in order beside the source, focused the chosen member, and a second Open Layout request issued immediately afterwards added no duplicate set.');
+
+    // An image stored in settings (here the project's own logo) is written to extension storage and shown on the tab.
+    const logo = await fs.readFile(path.join(__dirname, '..', 'media', 'logo.svg'));
+    await configure({id: 'terminal', name: 'Image Icon', mode: 'blank', command: '', args: [], cwd: 'workspace', directory: '',
+      location: 'beside', iconImage: `data:image/svg+xml;base64,${logo.toString('base64')}`});
+    await source();
+    await launchBlank();
+    const pictured = await until('image icon terminal', () => vscode.window.terminals.find(t => t.name === 'Image Icon'));
+    const iconPath = pictured.creationOptions.iconPath;
+    assert.ok(iconPath instanceof vscode.Uri);
+    assert.ok(iconPath.fsPath.toLowerCase().startsWith(path.join(root, 'profile').toLowerCase()));
+    assert.deepEqual(await fs.readFile(iconPath.fsPath), logo);
+    report.push('An image embedded in settings was written to extension storage and set as the terminal tab icon.');
   } catch (error) {
     report.push('FAILED: ' + error.message);
     throw error;

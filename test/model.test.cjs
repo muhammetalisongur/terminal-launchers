@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
-  defaults, exportProfile, importProfile, importLimit, isAbsoluteDirectory, newLauncher,
+  decodeImage, defaults, encodeImage, exportProfile, imageLimit, importProfile, importLimit, isAbsoluteDirectory, newLauncher,
   parseLauncher, resolveProfile, validateProfile
 } = require('../out/model');
 
@@ -105,4 +105,22 @@ test('malformed, oversized or unknown fields in imports fail without partial sta
   const result = importProfile(text);
   result.launchers[0].args.push('edited');
   assert.deepEqual(defaults().launchers[0].args, []);
+});
+
+test('icon images are optional embedded data URIs that survive export and import; older v1 profiles still load', () => {
+  const item = newLauncher('tool', 'Tool');
+  const { iconImage, ...older } = item;
+  assert.equal(iconImage, '');
+  assert.equal(parseLauncher(older).iconImage, '');
+  const svg = encodeImage(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>'), 'C:/logos/Claude.SVG');
+  assert.match(svg, /^data:image\/svg\+xml;base64,/);
+  const profile = { version: 1, launchers: [{ ...item, iconImage: svg }], layouts: [] };
+  assert.equal(importProfile(exportProfile(profile)).launchers[0].iconImage, svg);
+  assert.deepEqual(decodeImage(svg).extension, 'svg');
+  assert.throws(() => encodeImage(Buffer.from('MZ'), 'tool.exe'), /Choose a png/);
+  assert.throws(() => encodeImage(Buffer.alloc(imageLimit + 1), 'big.png'), /KiB/);
+  for (const value of ['/home/me/logo.png', 'data:text/html;base64,PGI+', 'data:image/png;base64,', 'data:image/png;base64,AA==\nexit', 42,
+    `data:image/png;base64,${Buffer.alloc(imageLimit + 1).toString('base64')}`]) {
+    assert.throws(() => parseLauncher({ ...item, iconImage: value }));
+  }
 });

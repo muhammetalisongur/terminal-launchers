@@ -1,9 +1,12 @@
 export const locations = ['beside', 'current', 'panel'] as const;
 export const modes = ['blank', 'shell', 'executable'] as const;
 export const directories = ['workspace', 'select', 'file', 'custom'] as const;
-export const icons = ['terminal', 'terminal-bash', 'terminal-cmd', 'code', 'comment-discussion', 'server', 'tools', 'rocket', 'database', 'beaker'] as const;
+export const icons = ['terminal', 'sparkle', 'terminal-bash', 'terminal-cmd', 'code', 'comment-discussion', 'server', 'tools', 'rocket', 'database', 'beaker'] as const;
 export const colors = ['', ...['Blue', 'Cyan', 'Green', 'Magenta', 'Red', 'Yellow', 'White', 'Black'].map(name => `terminal.ansi${name}`)];
 export const importLimit = 1024 * 1024;
+export const imageExtensions = ['png', 'svg', 'jpg', 'jpeg', 'gif', 'webp'];
+export const imageLimit = 16 * 1024;
+const imageTypes: Record<string, string> = { png: 'image/png', svg: 'image/svg+xml', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp' };
 
 export interface Launcher {
   id: string;
@@ -17,6 +20,8 @@ export interface Launcher {
   cwd: typeof directories[number];
   directory: string;
   icon: string;
+  /** Optional image embedded as a base64 data URI so it travels with the settings. Overrides `icon` on terminal tabs and in pickers. */
+  iconImage: string;
   color: string;
 }
 
@@ -34,7 +39,7 @@ export interface Profile {
 }
 
 export function newLauncher(id: string, name: string): Launcher {
-  return { id, name, mode: 'blank', command: '', args: [], icon: 'terminal', color: '',
+  return { id, name, mode: 'blank', command: '', args: [], icon: 'terminal', iconImage: '', color: '',
     enabled: true, reuse: false, location: 'beside', cwd: 'workspace', directory: '' };
 }
 
@@ -42,7 +47,7 @@ export function defaults(): Profile {
   return {
     version: 1,
     launchers: [
-      { ...newLauncher('claude', 'Claude'), mode: 'shell', command: 'claude', icon: 'comment-discussion' },
+      { ...newLauncher('claude', 'Claude'), mode: 'shell', command: 'claude', icon: 'sparkle' },
       { ...newLauncher('codex', 'Codex'), mode: 'shell', command: 'codex', icon: 'code' },
       newLauncher('terminal', 'Terminal')
     ],
@@ -119,6 +124,8 @@ export function parseLauncher(value: unknown, field = 'Launcher'): Launcher {
     cwd: one(data.cwd, directories, `${field}.cwd`),
     directory: validateText(data.directory, `${field}.directory`, 4096, true),
     icon: one(data.icon, icons, `${field}.icon`),
+    // Added after the first v1 builds: absent means no image.
+    iconImage: data.iconImage === undefined ? '' : validateText(data.iconImage, `${field}.iconImage`, 4 * imageLimit, true),
     color: one(data.color, colors, `${field}.color`)
   };
   if (launcher.mode === 'blank' && launcher.command) fail(`${field}.command`, 'Clear the command for a blank terminal.');
@@ -128,10 +135,29 @@ export function parseLauncher(value: unknown, field = 'Launcher'): Launcher {
     requireLiteralTerminalValue(launcher.command, `${field}.command`);
     for (const [i, arg] of launcher.args.entries()) requireLiteralTerminalValue(arg, `${field}.args[${i}]`);
   }
+  if (launcher.iconImage) decodeImage(launcher.iconImage, `${field}.iconImage`);
   if (launcher.cwd === 'custom') requireLiteralTerminalValue(launcher.directory, `${field}.directory`);
   if (launcher.cwd === 'custom' && !isAbsoluteDirectory(launcher.directory)) fail(`${field}.directory`, 'Enter an absolute directory on the terminal host.');
   if (launcher.cwd !== 'custom' && launcher.directory) fail(`${field}.directory`, 'Choose Custom directory to use this path.');
   return launcher;
+}
+
+/** Converts image bytes to the data URI stored in settings. */
+export function encodeImage(bytes: Uint8Array, fileName: string): string {
+  const type = imageTypes[fileName.split('.').pop()?.toLowerCase() ?? ''];
+  if (!type) fail('Image', `Choose a ${imageExtensions.join(', ')} file.`);
+  if (!bytes.length || bytes.length > imageLimit) fail('Image', `Choose an image of up to ${imageLimit / 1024} KiB. A 64×64 PNG or an SVG logo is usually enough.`);
+  return `data:${type};base64,${Buffer.from(bytes).toString('base64')}`;
+}
+
+/** Validates a stored data URI and returns its file extension and bytes. */
+export function decodeImage(value: string, field = 'Image'): { extension: string; bytes: Buffer } {
+  const match = /^data:(image\/(?:png|svg\+xml|jpeg|gif|webp));base64,([A-Za-z0-9+/]+={0,2})$/.exec(value);
+  if (!match) fail(field, 'Choose the image again in Manage Launchers.');
+  const bytes = Buffer.from(match[2], 'base64');
+  if (!bytes.length || bytes.length > imageLimit) fail(field, `Choose an image of up to ${imageLimit / 1024} KiB.`);
+  const extension = Object.keys(imageTypes).find(key => imageTypes[key] === match[1]) ?? 'png';
+  return { extension, bytes };
 }
 
 export function isAbsoluteDirectory(value: string): boolean {
