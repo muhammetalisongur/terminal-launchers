@@ -4,11 +4,9 @@ import { constants, promises as fs } from 'node:fs';
 import { createHash } from 'node:crypto';
 import type { Launcher, Layout, Profile } from './model';
 import { decodeImage, requireLiteralTerminalValue } from './model';
+import { assistantFor } from './catalog';
+import { productIcon } from './icons';
 
-const guides = {
-  claude: 'https://code.claude.com/docs/en/setup',
-  codex: 'https://developers.openai.com/codex/cli/',
-};
 
 type Origin = {
   column: vscode.ViewColumn;
@@ -79,7 +77,7 @@ async function workingDirectory(launcher: Launcher, from: Origin): Promise<vscod
   return cwd;
 }
 
-export function cliCandidates(command: 'claude' | 'codex', search: string, platform: NodeJS.Platform, pathExt: string): string[] {
+export function cliCandidates(command: string, search: string, platform: NodeJS.Platform, pathExt: string): string[] {
   const windows = platform === 'win32';
   const paths = windows ? path.win32 : path.posix;
   const suffixes = windows
@@ -92,8 +90,9 @@ export function cliCandidates(command: 'claude' | 'codex', search: string, platf
 }
 
 async function cliReady(launcher: Launcher): Promise<boolean> {
-  const cmd = launcher.command;
-  if (launcher.mode === 'blank' || (cmd !== 'claude' && cmd !== 'codex')) return true;
+  const assistant = launcher.mode === 'shell' ? assistantFor(launcher.command) : undefined;
+  if (!assistant) return true;
+  const cmd = assistant.command;
   for (const candidate of cliCandidates(cmd, process.env.PATH ?? '', process.platform, process.env.PATHEXT ?? '')) {
     try {
       if (!(await fs.stat(candidate)).isFile()) continue;
@@ -107,13 +106,13 @@ async function cliReady(launcher: Launcher): Promise<boolean> {
     `Could not find ${cmd} on the terminal host's PATH. Install the CLI there or try launching if your shell profile supplies it.`,
     guide, run,
   );
-  if (action === guide) await vscode.env.openExternal(vscode.Uri.parse(guides[cmd]));
+  if (action === guide) await vscode.env.openExternal(vscode.Uri.parse(assistant.guide));
   return action === run;
 }
 
 // Settings carry the image itself. Each machine writes it once into the extension's own storage,
 // named by content hash. Any failure falls back to the launcher's product icon instead of blocking the launch.
-export async function terminalIcon(launcher: Launcher, storage: string): Promise<vscode.Uri | vscode.ThemeIcon> {
+export async function terminalIcon(launcher: Launcher, storage: string): Promise<vscode.IconPath> {
   if (launcher.iconImage) {
     try {
       const { extension, bytes } = decodeImage(launcher.iconImage);
@@ -125,7 +124,7 @@ export async function terminalIcon(launcher: Launcher, storage: string): Promise
       return vscode.Uri.file(file);
     } catch { /* Use the product icon. */ }
   }
-  return new vscode.ThemeIcon(launcher.icon);
+  return productIcon(launcher.icon);
 }
 
 function requireTrust(): void {
@@ -134,7 +133,7 @@ function requireTrust(): void {
 
 type Prepared = {
   launcher: Launcher;
-  icon: vscode.Uri | vscode.ThemeIcon;
+  icon: vscode.IconPath;
   cwd: vscode.Uri | string | undefined;
   key: string;
 };

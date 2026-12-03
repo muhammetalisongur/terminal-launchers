@@ -2,7 +2,7 @@
 
 Open terminals beside your editor with one click, keep a list of the commands you start every day, and open a set of them at once.
 
-Terminal Launchers is an independent extension. It is not affiliated with, endorsed by or supported by Anthropic or OpenAI. The Claude and Codex presets simply start the `claude` and `codex` command-line tools if you have installed them yourself.
+Terminal Launchers is an independent extension. It is not affiliated with, endorsed by or supported by Anthropic, OpenAI, Google, GitHub or any other AI provider. The assistant buttons start command-line tools such as `claude`, `codex` or `gemini` that you have installed yourself. Their logos identify those tools and belong to their owners; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ![A terminal opened beside a TypeScript file, with the launcher buttons in the editor title bar](media/screenshots/terminal-beside.png)
 
@@ -10,8 +10,8 @@ Terminal Launchers is an independent extension. It is not affiliated with, endor
 
 1. Open a folder and any file, or the Welcome page.
 2. Click a button in the editor title bar:
-   - **Open Claude** (sparkle icon) runs `claude`.
-   - **Open Codex** (code icon) runs `codex`.
+   - **Open Claude** (Claude logo) runs `claude`.
+   - **Open Codex** (Codex logo) runs `codex`.
    - **Open Terminal** (terminal icon) opens your default shell.
    - **Open Launcher…** (list icon) lists every enabled launcher, your layouts and Manage Launchers.
 3. The terminal opens as an editor in the group to the right. The file you were reading stays where it was.
@@ -22,11 +22,25 @@ Nothing runs when the extension is installed, activated, a workspace opens, sett
 
 VS Code's editor title bar only accepts actions that are declared in the extension's manifest. An extension cannot add a separate button with its own icon for each launcher you create. Terminal Launchers therefore provides:
 
-- three fixed preset buttons (Claude, Codex, Terminal), each of which you can hide;
-- one **Open Launcher…** button for everything else, including your own launchers and layouts;
+- a logo button for each AI assistant in your list. Claude and Codex are listed by default. Add others with **Manage Launchers → Add AI Assistant…**:
+
+  | Assistant | Command |
+  | --- | --- |
+  | Claude Code | `claude` |
+  | Codex CLI | `codex` |
+  | Gemini CLI | `gemini` |
+  | GitHub Copilot CLI | `copilot` |
+  | Cursor CLI | `cursor-agent` |
+  | opencode | `opencode` |
+  | Qwen Code | `qwen` |
+  | Amp | `amp` |
+  | Kimi CLI | `kimi` |
+
+- a **Terminal** button for your default shell;
+- one **Open Launcher…** button for everything else, including your own launchers and layouts. To hide it, turn off `terminalLaunchers.showLauncherButton`; the command stays in the Command Palette;
 - **Manage Launchers…** in the title bar's `…` menu and in the Command Palette.
 
-If the title bar is crowded, VS Code moves actions into its `…` menu. With no editor open, use the Command Palette (**Terminal Launchers: Open Launcher…**).
+Hiding or deleting a launcher removes its button. Buttons keep this fixed order. If the title bar is crowded, VS Code moves actions into its `…` menu. With no editor open, use the Command Palette (**Terminal Launchers: Open Launcher…**).
 
 ![The Open Launcher picker listing presets, a custom Dev Server launcher, Open Layout and Manage Launchers](media/screenshots/launcher-picker.png)
 
@@ -54,7 +68,7 @@ You can also duplicate, reorder and delete launchers. The manager validates ever
 
 ### Your own icon images
 
-Choose **Icon → Choose Image File…** to use any PNG, SVG, JPEG, GIF or WebP up to 16 KiB as the launcher's icon on terminal tabs and in the picker. A 64×64 PNG or an SVG logo fits easily. For example, you can use a logo for a CLI you have the right to use.
+Choose **Icon → Choose Image File…** to use any PNG, SVG, JPEG, GIF or WebP up to 16 KiB as the launcher's icon on terminal tabs and in the picker. A 64×64 PNG or an SVG logo fits easily. Use this for tools that are not in the assistant list. The assistants already ship with their logos, which you can choose from **Assistant logos** in the same list.
 
 The image is copied into the launcher's settings as embedded data, not stored as a file path. Settings Sync and profile exports therefore carry it to your other machines, where it appears without any extra files. Each machine writes the image once into the extension's own storage folder. If the image cannot be used, the launcher falls back to its built-in icon.
 
@@ -64,9 +78,9 @@ The image is copied into the launcher's settings as embedded data, not stored as
 - [Simple Icons](https://simpleicons.org/)
 - [LobeHub Icons](https://github.com/lobehub/lobe-icons)
 
-Download an SVG, or a small PNG, and choose it once. Logos are trademarks of their owners, so follow each brand's usage terms. Terminal Launchers does not include third-party logos.
+Download an SVG, or a small PNG, and choose it once. Logos are trademarks of their owners, so follow each brand's usage terms.
 
-Toolbar buttons cannot use your images, because VS Code requires toolbar icons to be part of the published extension. They keep their built-in icons.
+Toolbar buttons cannot use your images, because VS Code requires toolbar icons to be part of the published extension. Custom launchers are opened from **Open Launcher…**, which shows your image.
 
 ![A terminal tab showing an image icon chosen in Manage Launchers](media/screenshots/image-icon.png)
 
@@ -155,4 +169,4 @@ No telemetry, analytics, advertising, accounts or network requests. Profiles sta
 
 ## License
 
-[MIT](LICENSE). The icons are VS Code's built-in product icons and an original logo. No third-party brand assets are included.
+[MIT](LICENSE). The extension logo is original. Assistant logos come from [LobeHub Icons](https://github.com/lobehub/lobe-icons) (MIT) and remain trademarks of their owners; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

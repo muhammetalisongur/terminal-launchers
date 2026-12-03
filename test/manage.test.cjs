@@ -15,6 +15,7 @@ function fixture(steps, settings = {}) {
   imported.launchers[0].name = 'Imported launcher';
   const api = {
     QuickPickItemKind: { Separator: -1 },
+    ThemeIcon: class { constructor(id) { this.id = id; } },
     Uri: { parse: value => ({ external: value }) },
     env: { openExternal: async uri => { opened.push(uri.external); return true; } },
     ConfigurationTarget: { Workspace: 2, Global: 1 },
@@ -130,4 +131,14 @@ test('logo sources open only after an explicit choice and never change settings'
   await host.run();
   assert.deepEqual(host.opened, ['https://openai.com/brand/']);
   assert.equal(host.writes.length, 0);
+});
+
+test('Add AI Assistant offers only missing catalog entries and adds the preset launcher with its logo', async () => {
+  let offered;
+  const host = fixture(['assistant', ({ rows }) => { offered = rows.map(item => item.key); return 'gemini'; }, undefined]);
+  await host.run();
+  assert.ok(!offered.includes('claude') && !offered.includes('codex'));
+  assert.ok(offered.includes('gemini') && offered.includes('copilot'));
+  const added = host.writes[0].value.launchers.at(-1);
+  assert.deepEqual([added.id, added.mode, added.command, added.icon], ['gemini', 'shell', 'gemini', 'logo-gemini']);
 });

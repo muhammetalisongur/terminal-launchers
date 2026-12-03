@@ -1,9 +1,11 @@
 import * as vscode from 'vscode';
 import { randomUUID } from 'node:crypto';
 import {
-  colors, directories, encodeImage, exportProfile, icons, imageExtensions, imageLimit, importLimit, importProfile, isAbsoluteDirectory,
+  assistantLauncher, codicons, colors, directories, encodeImage, exportProfile, imageExtensions, imageLimit, importLimit, importProfile, isAbsoluteDirectory,
   type Launcher, type Layout, locations, modes, newLauncher, parseLauncher, type Profile, resolveProfile, validateProfile, validateText
 } from './model';
+import { assistants } from './catalog';
+import { productIcon } from './icons';
 
 type Row = vscode.QuickPickItem & { key: string };
 const row = (key: string, label: string, description?: string, detail?: string): Row => ({ key, label, description, detail });
@@ -23,6 +25,9 @@ async function showLogoSources() {
     placeHolder: 'Download an SVG or PNG, then choose it with Choose Image File. Follow each brand’s usage terms.' });
   if (source) await vscode.env.openExternal(vscode.Uri.parse(source.url));
 }
+
+const iconName = (icon: string) => icon.startsWith('logo-')
+  ? `Logo: ${assistants.find(entry => `logo-${entry.id}` === icon)?.name ?? icon}` : `$(${icon}) ${icon}`;
 
 const locationLabels = { beside: 'Beside the current editor', current: 'Current editor group', panel: 'Terminal panel' };
 const cwdLabels = { workspace: "Active file’s workspace folder", select: 'Choose a workspace folder at launch', file: "Active file’s directory", custom: 'Custom directory' };
@@ -112,7 +117,7 @@ async function editLauncher(initial: Launcher): Promise<Launcher | undefined> {
       row('location', 'Location', locationLabels[item.location]), row('cwd', 'Working directory', cwdLabels[item.cwd]),
       ...(item.cwd === 'custom' ? [row('directory', 'Directory path', item.directory)] : []),
       row('reuse', 'On launch', item.reuse ? 'Focus an owned terminal if available' : 'Create a new terminal'),
-      row('icon', 'Icon', item.iconImage ? `Custom image · fallback $(${item.icon})` : `$(${item.icon}) ${item.icon}`), row('color', 'Terminal color', item.color || 'Theme default'),
+      row('icon', 'Icon', item.iconImage ? `Custom image · fallback ${iconName(item.icon)}` : iconName(item.icon)), row('color', 'Terminal color', item.color || 'Theme default'),
       row('enabled', 'Visibility', item.enabled ? 'Enabled' : 'Hidden')
     ], 'Choose a field to edit, then save');
     if (!choice) return;
@@ -155,7 +160,8 @@ async function editLauncher(initial: Launcher): Promise<Launcher | undefined> {
           row('file', '$(file-media) Choose Image File…', `PNG, SVG, JPEG, GIF or WebP up to ${imageLimit / 1024} KiB · saved in settings`),
           ...(item.iconImage ? [row('clear', '$(close) Remove Image')] : []),
           row('sources', '$(link-external) Where to Find Logos…', 'Open a logo source in your browser'),
-          separator('Built-in icons'), ...icons.map(icon => row(`i/${icon}`, `$(${icon}) ${icon}`))
+          separator('Assistant logos'), ...assistants.map(entry => ({ ...row(`i/logo-${entry.id}`, entry.name), iconPath: productIcon(`logo-${entry.id}`) })),
+          separator('Built-in icons'), ...codicons.map(icon => row(`i/${icon}`, `$(${icon}) ${icon}`))
         ], 'An image replaces the built-in icon on terminal tabs and in pickers');
         if (choice === 'file') item.iconImage = await chooseImage() ?? item.iconImage;
         else if (choice === 'clear') item.iconImage = '';
@@ -302,8 +308,9 @@ async function manager(): Promise<void> {
     catch (error) { validationError = (error as Error).message; }
     const actions = [
       ...(profile ? [separator('Launchers'), ...profile.launchers.map((item, i) =>
-        row(`l/${i}`, `$(${item.icon}) ${item.name}`, (item.enabled ? '' : 'Hidden · ') + locationLabels[item.location])),
-      row('add', '$(add) Add Launcher'), separator('Layouts'),
+        ({ ...row(`l/${i}`, item.name, (item.enabled ? '' : 'Hidden · ') + locationLabels[item.location]), iconPath: productIcon(item.icon) })),
+      row('add', '$(add) Add Launcher'),
+      ...(assistants.some(entry => !profile.launchers.some(item => item.id === entry.id)) ? [row('assistant', '$(add) Add AI Assistant…', 'Claude, Codex, Gemini, Copilot and more')] : []), separator('Layouts'),
       ...profile.layouts.map((item, i) => row(`s/${i}`, `$(layout) ${item.name}`, `${item.launchers.length} launchers`)),
       row('layout', '$(add) Create Layout')] : []),
       separator('Profile'), row('import', '$(cloud-download) Import Profile…', 'Preview JSON'),
@@ -330,6 +337,12 @@ async function manager(): Promise<void> {
         const item = await editLauncher(newLauncher(randomUUID(), name));
         if (!item) continue;
         profile.launchers.push(item);
+      } else if (choice === 'assistant') {
+        const missing = assistants.filter(entry => !profile?.launchers.some(item => item.id === entry.id));
+        const id = await pick('Add AI Assistant', missing.map(entry => ({ ...row(entry.id, entry.name, entry.command,
+          'Runs the separately installed CLI. Its toolbar button appears once added.'), iconPath: productIcon(`logo-${entry.id}`) })));
+        if (!id) continue;
+        profile.launchers.push(assistantLauncher(id));
       } else if (choice.startsWith('l/')) {
         if (!await launcherMenu(profile, Number(choice.slice(2)))) continue;
       } else if (choice === 'layout') {

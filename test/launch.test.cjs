@@ -11,7 +11,7 @@ const api = {
   ThemeIcon: class { constructor(id) { this.id = id; } },
   ThemeColor: class { constructor(id) { this.id = id; } },
   Uri: {
-    joinPath: (base, segment) => uri(path.posix.join(base.path, segment), base.scheme, base.authority),
+    joinPath: (base, ...segments) => uri(path.posix.join(base.path, ...segments), base.scheme, base.authority),
     parse: value => value,
     file: value => ({ ...uri(value), image: true }),
   },
@@ -251,4 +251,16 @@ test('an embedded image is written once per machine to extension storage; a brok
   } finally {
     fs.rmSync(storage, { recursive: true, force: true });
   }
+});
+
+test('bundled logos resolve to theme variants inside the extension; without a root they fall back to a product icon', async () => {
+  const icons = require('../out/icons.js');
+  await runner.launch(preset({ icon: 'logo-claude' }));
+  assert.equal(created[0].options.iconPath.id, 'terminal');
+  icons.setAssetRoot(uri('/ext'));
+  await runner.launch(preset({ icon: 'logo-claude' }));
+  assert.equal(created[1].options.iconPath.light.path, '/ext/media/logos/claude-light.svg');
+  assert.equal(created[1].options.iconPath.dark.path, '/ext/media/logos/claude-dark.svg');
+  await runner.launch(preset({ icon: 'server' }));
+  assert.equal(created[2].options.iconPath.id, 'server');
 });

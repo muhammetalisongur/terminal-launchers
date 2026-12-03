@@ -32,8 +32,9 @@ exports.run = async () => {
 
   const manifest = require('../package.json');
   const extension = vscode.extensions.getExtension(`${manifest.publisher}.${manifest.name}`);
-  const { defaults } = require(path.join(extension.extensionPath, 'out', 'model.js'));
+  const { defaults, assistantLauncher } = require(path.join(extension.extensionPath, 'out', 'model.js'));
   const profile = defaults();
+  profile.launchers.splice(2, 0, assistantLauncher('gemini'));
   profile.launchers.push({
     id: 'dev-server', name: 'Dev Server', enabled: true, mode: 'shell', command: 'npm run dev', args: [],
     icon: 'server', color: 'terminal.ansiGreen', location: 'panel', reuse: true, cwd: 'workspace', directory: ''
@@ -70,7 +71,7 @@ exports.run = async () => {
 
   // A launcher with an image icon stored in settings; the project's own logo stands in for any user image.
   const logo = await fs.readFile(path.join(__dirname, '..', 'media', 'logo.svg'));
-  profile.launchers[2] = { ...profile.launchers[2], name: 'Build Shell', iconImage: `data:image/svg+xml;base64,${logo.toString('base64')}` };
+  profile.launchers[3] = { ...profile.launchers[3], name: 'Build Shell', iconImage: `data:image/svg+xml;base64,${logo.toString('base64')}` };
   await vscode.workspace.getConfiguration('terminalLaunchers').update('profile', profile, vscode.ConfigurationTarget.Global);
   await vscode.window.showTextDocument(doc, vscode.ViewColumn.One);
   await vscode.commands.executeCommand('terminalLaunchers.terminal');

@@ -30,6 +30,9 @@ const expected = [
   'extension/out/manage.js',
   'extension/out/model.js',
   'extension/package.json',
+  'extension/THIRD_PARTY_NOTICES.md',
+  ...require('../out/catalog').assistants.flatMap(({ id }) => [`extension/media/logos/${id}-dark.svg`, `extension/media/logos/${id}-light.svg`]),
+  ...['catalog', 'icons'].map(name => `extension/out/${name}.js`),
 ];
 const actual = [...names].sort();
 const missing = expected.filter(name => !actual.includes(name));

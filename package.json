@@ -71,13 +71,82 @@
         "command": "terminalLaunchers.claude",
         "title": "Open Claude",
         "category": "Terminal Launchers",
-        "icon": "$(sparkle)"
+        "icon": {
+          "light": "media/logos/claude-light.svg",
+          "dark": "media/logos/claude-dark.svg"
+        }
       },
       {
         "command": "terminalLaunchers.codex",
         "title": "Open Codex",
         "category": "Terminal Launchers",
-        "icon": "$(code)"
+        "icon": {
+          "light": "media/logos/codex-light.svg",
+          "dark": "media/logos/codex-dark.svg"
+        }
+      },
+      {
+        "command": "terminalLaunchers.gemini",
+        "title": "Open Gemini",
+        "category": "Terminal Launchers",
+        "icon": {
+          "light": "media/logos/gemini-light.svg",
+          "dark": "media/logos/gemini-dark.svg"
+        }
+      },
+      {
+        "command": "terminalLaunchers.copilot",
+        "title": "Open Copilot",
+        "category": "Terminal Launchers",
+        "icon": {
+          "light": "media/logos/copilot-light.svg",
+          "dark": "media/logos/copilot-dark.svg"
+        }
+      },
+      {
+        "command": "terminalLaunchers.cursor",
+        "title": "Open Cursor",
+        "category": "Terminal Launchers",
+        "icon": {
+          "light": "media/logos/cursor-light.svg",
+          "dark": "media/logos/cursor-dark.svg"
+        }
+      },
+      {
+        "command": "terminalLaunchers.opencode",
+        "title": "Open opencode",
+        "category": "Terminal Launchers",
+        "icon": {
+          "light": "media/logos/opencode-light.svg",
+          "dark": "media/logos/opencode-dark.svg"
+        }
+      },
+      {
+        "command": "terminalLaunchers.qwen",
+        "title": "Open Qwen Code",
+        "category": "Terminal Launchers",
+        "icon": {
+          "light": "media/logos/qwen-light.svg",
+          "dark": "media/logos/qwen-dark.svg"
+        }
+      },
+      {
+        "command": "terminalLaunchers.amp",
+        "title": "Open Amp",
+        "category": "Terminal Launchers",
+        "icon": {
+          "light": "media/logos/amp-light.svg",
+          "dark": "media/logos/amp-dark.svg"
+        }
+      },
+      {
+        "command": "terminalLaunchers.kimi",
+        "title": "Open Kimi",
+        "category": "Terminal Launchers",
+        "icon": {
+          "light": "media/logos/kimi-light.svg",
+          "dark": "media/logos/kimi-dark.svg"
+        }
       },
       {
         "command": "terminalLaunchers.terminal",
@@ -108,23 +177,58 @@
       "editor/title": [
         {
           "command": "terminalLaunchers.claude",
-          "group": "navigation@90",
+          "group": "navigation@80",
           "when": "isWorkspaceTrusted && terminalLaunchers.show.claude"
         },
         {
           "command": "terminalLaunchers.codex",
-          "group": "navigation@91",
+          "group": "navigation@81",
           "when": "isWorkspaceTrusted && terminalLaunchers.show.codex"
         },
         {
+          "command": "terminalLaunchers.gemini",
+          "group": "navigation@82",
+          "when": "isWorkspaceTrusted && terminalLaunchers.show.gemini"
+        },
+        {
+          "command": "terminalLaunchers.copilot",
+          "group": "navigation@83",
+          "when": "isWorkspaceTrusted && terminalLaunchers.show.copilot"
+        },
+        {
+          "command": "terminalLaunchers.cursor",
+          "group": "navigation@84",
+          "when": "isWorkspaceTrusted && terminalLaunchers.show.cursor"
+        },
+        {
+          "command": "terminalLaunchers.opencode",
+          "group": "navigation@85",
+          "when": "isWorkspaceTrusted && terminalLaunchers.show.opencode"
+        },
+        {
+          "command": "terminalLaunchers.qwen",
+          "group": "navigation@86",
+          "when": "isWorkspaceTrusted && terminalLaunchers.show.qwen"
+        },
+        {
+          "command": "terminalLaunchers.amp",
+          "group": "navigation@87",
+          "when": "isWorkspaceTrusted && terminalLaunchers.show.amp"
+        },
+        {
+          "command": "terminalLaunchers.kimi",
+          "group": "navigation@88",
+          "when": "isWorkspaceTrusted && terminalLaunchers.show.kimi"
+        },
+        {
           "command": "terminalLaunchers.terminal",
-          "group": "navigation@92",
+          "group": "navigation@95",
           "when": "isWorkspaceTrusted && terminalLaunchers.show.terminal"
         },
         {
           "command": "terminalLaunchers.pick",
-          "group": "navigation@93",
-          "when": "isWorkspaceTrusted"
+          "group": "navigation@96",
+          "when": "isWorkspaceTrusted && config.terminalLaunchers.showLauncherButton"
         },
         {
           "command": "terminalLaunchers.manage",
@@ -144,6 +248,12 @@
           ],
           "default": null,
           "description": "Versioned launchers and layouts. Run Manage Launchers to edit. A workspace profile replaces the entire user profile."
+        },
+        "terminalLaunchers.showLauncherButton": {
+          "type": "boolean",
+          "default": true,
+          "scope": "window",
+          "description": "Show the Open Launcher… button in the editor title bar. When hidden, use the Command Palette: Terminal Launchers: Open Launcher…"
         }
       }
     }
@@ -154,8 +264,10 @@
   "files": [
     "out/*.js",
     "media/icon.png",
+    "media/logos/*.svg",
     "README.md",
     "CHANGELOG.md",
-    "LICENSE"
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
   ]
 }
