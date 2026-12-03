@@ -1,0 +1,39 @@
+name: Publish to Marketplace
+# Publishes when a version tag (vX.Y.Z) is pushed. Authentication uses Marketplace Trusted Publishing
+# (GitHub OIDC); no token is stored. The `marketplace` environment only accepts v* tags.
+on:
+  push:
+    tags: ['v*']
+concurrency:
+  group: marketplace-publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: marketplace
+    permissions:
+      contents: write   # attach the VSIX to the GitHub release
+      id-token: write   # Marketplace Trusted Publishing
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Check tag matches package version
+        run: test "v$(node -p "require('./package.json').version")" = "${GITHUB_REF_NAME}"
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run package
+      - run: npm run package:check
+      - run: npx vsce publish --oidc --packagePath terminal-launchers.vsix
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum terminal-launchers.vsix > terminal-launchers.vsix.sha256
+          awk -v v="${GITHUB_REF_NAME#v}" '$0 ~ "^## "v" " {f=1; next} f && /^## / {exit} f' CHANGELOG.md > notes.md
+          gh release create "$GITHUB_REF_NAME" terminal-launchers.vsix terminal-launchers.vsix.sha256 \
+            --title "Terminal Launchers $GITHUB_REF_NAME" --notes-file notes.md
