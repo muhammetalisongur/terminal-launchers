@@ -1,0 +1,92 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {
+  defaults, exportProfile, importProfile, importLimit, isAbsoluteDirectory, newLauncher,
+  parseLauncher, resolveProfile, validateProfile
+} = require('../out/model');
+
+test('built-ins have stable order and fresh mutable settings on each read', () => {
+  const profile = defaults();
+  assert.deepEqual(profile.launchers.map(item => item.id), ['claude', 'codex', 'terminal']);
+  assert.equal(profile.launchers[0].mode, 'shell');
+  assert.equal(profile.launchers[1].command, 'codex');
+  assert.equal(profile.launchers[2].command, '');
+  assert.equal(profile.launchers[2].mode, 'blank');
+  assert.ok(profile.launchers.every(item => item.location === 'beside' && item.cwd === 'workspace'));
+  profile.launchers.pop();
+  assert.equal(defaults().launchers.length, 3);
+});
+
+test('a workspace definition replaces the whole user profile while preserving order', () => {
+  const user = defaults();
+  const workspace = { version: 1, launchers: [user.launchers[2], user.launchers[0]], layouts: [] };
+  assert.deepEqual(resolveProfile(user, workspace, true), workspace);
+  assert.deepEqual(resolveProfile(user, undefined, true), user);
+  assert.deepEqual(resolveProfile(null, null, true), defaults());
+  assert.deepEqual(resolveProfile(user, { version: 1, launchers: [], layouts: [] }, true).launchers, []);
+});
+
+test('restricted mode never reads malformed or command-bearing workspace profiles', () => {
+  const user = defaults();
+  const other = defaults();
+  other.launchers[0].command = 'untrusted text';
+  assert.deepEqual(resolveProfile(user, other, false), user);
+  assert.deepEqual(resolveProfile(user, 'broken', false), user);
+  assert.throws(() => resolveProfile(user, 'broken', true), /object/);
+});
+
+test('version 0 reads migrate to v1 in memory without editing the input', () => {
+  const legacy = { version: 0, launchers: [
+    { id: 'a', name: 'Interactive', command: '' }, { id: 'b', name: 'Build', command: 'npm run build' }
+  ] };
+  const output = validateProfile(legacy);
+  assert.equal(legacy.version, 0);
+  assert.deepEqual(output.launchers.map(item => item.mode), ['blank', 'shell']);
+  assert.equal(JSON.parse(exportProfile(output)).version, 1);
+  assert.throws(() => validateProfile({ ...legacy, version: 2 }), /version/);
+  assert.throws(() => validateProfile({ ...legacy, layouts: [] }), /unknown fields/);
+});
+
+test('duplicate IDs, absent members and invalid layout focus fail the whole profile', () => {
+  const profile = defaults();
+  const layout = profile.layouts[0];
+  for (const invalid of [
+    { ...profile, launchers: [...profile.launchers, profile.launchers[0]] },
+    { ...profile, layouts: [layout, layout] },
+    { ...profile, layouts: [{ ...layout, focus: 'terminal' }] },
+    { ...profile, layouts: [{ ...layout, launchers: [] }] },
+    { ...profile, layouts: [{ ...layout, launchers: ['claude', 'claude'] }] },
+    { ...profile, layouts: [{ ...layout, launchers: ['unknown'] }] }
+  ]) assert.throws(() => validateProfile(invalid));
+});
+
+test('mode-specific constraints reject ambiguous commands and malicious control input', () => {
+  const item = newLauncher('a', 'A');
+  for (const change of [
+    { command: 'hidden' }, { mode: 'shell' }, { mode: 'executable' }, { args: ['ignored'] },
+    { command: 'one\ntwo', mode: 'shell' }, { mode: 'executable', command: 'tool', args: ['x\0y'] },
+    { cwd: 'custom', directory: '../relative' }, { directory: '/ignored' }, { mode: 'unknown' },
+    { enabled: 1 }, { color: '#fff' }, { icon: '/tmp/icon.svg' }, { name: 'bad\u202ename' }
+  ]) assert.throws(() => parseLauncher({ ...item, ...change }));
+});
+
+test('literal executable arguments and host paths survive the JSON boundary unchanged', () => {
+  const args = ['a b', '--quote="yes"', '%TEMP%', '$HOME', 'C:\\new folder\\', '', '$(literal)', ';'];
+  for (const directory of ['C:\\Work Trees\\App', '\\\\host\\share\\name', '/Users/test/work', '/home/dev/project']) {
+    const item = { ...newLauncher('tool', 'Tool'), mode: 'executable', command: 'tool', args, cwd: 'custom', directory };
+    const profile = { version: 1, launchers: [item], layouts: [] };
+    assert.deepEqual(importProfile('\uFEFF' + exportProfile(profile)), profile);
+  }
+  for (const path of ['C:relative', '~', './relative', '\\root-relative', 'vscode-remote://host/path']) assert.equal(isAbsoluteDirectory(path), false);
+});
+
+test('malformed, oversized or unknown fields in imports fail without partial state', () => {
+  for (const input of ['{', '[]', '{"version":"1"}', 'x'.repeat(importLimit + 1)]) {
+    assert.throws(() => importProfile(input));
+  }
+  const text = exportProfile(defaults());
+  assert.throws(() => importProfile(text.replace('"version": 1', '"__proto__": {}, "version": 1')), /unknown fields/);
+  const result = importProfile(text);
+  result.launchers[0].args.push('edited');
+  assert.deepEqual(defaults().launchers[0].args, []);
+});
