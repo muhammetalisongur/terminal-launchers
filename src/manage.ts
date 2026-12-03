@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { randomUUID } from 'node:crypto';
 import {
-  colors, directories, exportProfile, icons, importLimit, importProfile, isAbsoluteDirectory,
+  colors, directories, encodeImage, exportProfile, icons, imageExtensions, imageLimit, importLimit, importProfile, isAbsoluteDirectory,
   type Launcher, type Layout, locations, modes, newLauncher, parseLauncher, type Profile, resolveProfile, validateProfile, validateText
 } from './model';
 
@@ -75,6 +75,20 @@ async function argumentsEditor(original: string[]): Promise<string[] | undefined
   }
 }
 
+async function chooseImage(): Promise<string | undefined> {
+  const files = await vscode.window.showOpenDialog({ title: 'Choose a launcher icon', canSelectMany: false,
+    openLabel: 'Use Image', filters: { Images: imageExtensions } });
+  if (!files?.length) return;
+  allowProfileUri(files[0]);
+  // The image is copied into the profile, so Settings Sync and exports carry it to other machines.
+  try {
+    if ((await vscode.workspace.fs.stat(files[0])).size > imageLimit) throw new Error(`Image: Choose an image of up to ${imageLimit / 1024} KiB. A 64×64 PNG or an SVG logo is usually enough.`);
+    return encodeImage(await vscode.workspace.fs.readFile(files[0]), files[0].path);
+  } catch (error) {
+    await vscode.window.showErrorMessage((error as Error).message, { modal: true });
+  }
+}
+
 async function editLauncher(initial: Launcher): Promise<Launcher | undefined> {
   const item = { ...initial, args: [...initial.args] };
   for (;;) {
@@ -85,7 +99,7 @@ async function editLauncher(initial: Launcher): Promise<Launcher | undefined> {
       row('location', 'Location', locationLabels[item.location]), row('cwd', 'Working directory', cwdLabels[item.cwd]),
       ...(item.cwd === 'custom' ? [row('directory', 'Directory path', item.directory)] : []),
       row('reuse', 'On launch', item.reuse ? 'Focus an owned terminal if available' : 'Create a new terminal'),
-      row('icon', 'Icon', `$(${item.icon}) ${item.icon}`), row('color', 'Terminal color', item.color || 'Theme default'),
+      row('icon', 'Icon', item.iconImage ? `Custom image · fallback $(${item.icon})` : `$(${item.icon}) ${item.icon}`), row('color', 'Terminal color', item.color || 'Theme default'),
       row('enabled', 'Visibility', item.enabled ? 'Enabled' : 'Hidden')
     ], 'Choose a field to edit, then save');
     if (!choice) return;
@@ -123,9 +137,17 @@ async function editLauncher(initial: Launcher): Promise<Launcher | undefined> {
         break;
       case 'reuse': item.reuse = !item.reuse; break;
       case 'enabled': item.enabled = !item.enabled; break;
-      case 'icon':
-        item.icon = await pick('Launcher icon', icons.map(icon => row(icon, `$(${icon}) ${icon}`))) ?? item.icon;
+      case 'icon': {
+        const choice = await pick('Launcher icon', [
+          row('file', '$(file-media) Choose Image File…', `PNG, SVG, JPEG, GIF or WebP up to ${imageLimit / 1024} KiB · saved in settings`),
+          ...(item.iconImage ? [row('clear', '$(close) Remove Image')] : []),
+          separator('Built-in icons'), ...icons.map(icon => row(`i/${icon}`, `$(${icon}) ${icon}`))
+        ], 'An image replaces the built-in icon on terminal tabs and in pickers');
+        if (choice === 'file') item.iconImage = await chooseImage() ?? item.iconImage;
+        else if (choice === 'clear') item.iconImage = '';
+        else if (choice) { item.icon = choice.slice(2); item.iconImage = ''; }
         break;
+      }
       case 'color':
         item.color = await pick('Terminal icon color', colors.map(color => row(color, color.replace('terminal.ansi', '') || 'Theme default'))) ?? item.color;
         break;
@@ -228,7 +250,8 @@ async function importFile(scope: string): Promise<Profile | undefined> {
     } else {
       const index = Number(choice.slice(2));
       const item = choice.startsWith('l/') ? preview.launchers[index] : preview.layouts[index];
-      await vscode.window.showInformationMessage(item.name, { modal: true, detail: JSON.stringify(item, null, 2) });
+      await vscode.window.showInformationMessage(item.name, { modal: true, detail: JSON.stringify(item, (key, value) =>
+        key === 'iconImage' && value ? `(embedded image, ${Math.ceil(value.length * 0.75 / 1024)} KiB)` : value, 2) });
     }
   }
 }

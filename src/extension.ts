@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { manage, readProfile } from './manage';
-import { Runner } from './launch';
+import { Runner, terminalIcon } from './launch';
 import { defaults, type Launcher, type Profile } from './model';
 
 const presets = ['claude', 'codex', 'terminal'] as const;
@@ -25,7 +25,8 @@ function verifySelection(snapshot: Profile): void {
 }
 
 export function activate(context: vscode.ExtensionContext) {
-  const runner = new Runner();
+  const storage = context.globalStorageUri.fsPath;
+  const runner = new Runner(storage);
   context.subscriptions.push(runner);
   const register = (id: string, action: () => unknown) => {
     context.subscriptions.push(vscode.commands.registerCommand(`terminalLaunchers.${id}`, async () => {
@@ -76,9 +77,9 @@ export function activate(context: vscode.ExtensionContext) {
   register('manage', manage);
   register('pick', async () => {
     const snapshot = readProfile();
-    const items = snapshot.launchers.filter(item => item.enabled).map(item => ({
-      label: `$(${item.icon}) ${item.name}`, description: item.mode, detail: [item.command, ...item.args.map(arg => JSON.stringify(arg))].join(' '), id: item.id
-    }));
+    const items = await Promise.all(snapshot.launchers.filter(item => item.enabled).map(async item => ({
+      label: item.name, iconPath: await terminalIcon(item, storage), description: item.mode, detail: [item.command, ...item.args.map(arg => JSON.stringify(arg))].join(' '), id: item.id
+    })));
     const picked = await vscode.window.showQuickPick([
       ...items, {label: '$(layout) Open Layout…', id: ''}, {label: '$(settings-gear) Manage Launchers…', id: null}
     ], {title: 'Open Launcher', placeHolder: 'Choose a terminal launcher'});

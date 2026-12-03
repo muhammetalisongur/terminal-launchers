@@ -13,6 +13,7 @@ const api = {
   Uri: {
     joinPath: (base, segment) => uri(path.posix.join(base.path, segment), base.scheme, base.authority),
     parse: value => value,
+    file: value => ({ ...uri(value), image: true }),
   },
 };
 const load = Module._load;
@@ -38,6 +39,7 @@ const preset = (overrides = {}) => ({
 });
 
 let runner;
+const storage = path.join(os.tmpdir(), `tl-storage-${process.pid}`);
 let created;
 let closed;
 let shown;
@@ -63,7 +65,7 @@ beforeEach(() => {
     showQuickPick: async () => undefined,
     showWarningMessage: async () => undefined,
   });
-  runner = new Runner();
+  runner = new Runner(storage);
 });
 
 test('Welcome and untitled files fall back to the first root, then the terminal default', async () => {
@@ -229,4 +231,24 @@ test('missing preset warnings only open the official guide after explicit select
   assert.equal(await runner.launch(cli), undefined);
   assert.deepEqual(links, ['https://developers.openai.com/codex/cli/']);
   assert.equal(created.length, 0);
+});
+
+test('an embedded image is written once per machine to extension storage; a broken one falls back to the product icon', async () => {
+  const fs = require('node:fs');
+  const png = `data:image/png;base64,${Buffer.from([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]).toString('base64')}`;
+  try {
+    await runner.launch(preset({ iconImage: png }));
+    await runner.launch(preset({ iconImage: png }));
+    const icon = created[0].options.iconPath;
+    assert.equal(icon.image, true);
+    assert.equal(path.dirname(icon.fsPath), path.join(storage, 'icons'));
+    assert.match(icon.fsPath, /\.png$/);
+    assert.deepEqual([...fs.readFileSync(icon.fsPath)], [0x89, 0x50, 0x4e, 0x47, 1, 2, 3]);
+    assert.equal(created[1].options.iconPath.fsPath, icon.fsPath);
+    assert.equal(fs.readdirSync(path.join(storage, 'icons')).length, 1);
+    await runner.launch(preset({ iconImage: 'data:text/html;base64,PGI+' }));
+    assert.equal(created[2].options.iconPath.id, 'terminal');
+  } finally {
+    fs.rmSync(storage, { recursive: true, force: true });
+  }
 });
