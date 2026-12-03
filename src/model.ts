@@ -97,6 +97,13 @@ function unique(values: string[], field: string) {
   if (new Set(values).size !== values.length) fail(field, 'Remove duplicate IDs.');
 }
 
+// VS Code expands variable expressions in terminal executable paths, arguments and working directories.
+export function requireLiteralTerminalValue(value: string, field: string): void {
+  if (/\$\{[^{}]*\}/u.test(value)) {
+    fail(field, 'Choose a literal value without a VS Code variable expression (${…}).');
+  }
+}
+
 export function parseLauncher(value: unknown, field = 'Launcher'): Launcher {
   const data = object(value, field);
   fields(data, Object.keys(newLauncher('', '')), field);
@@ -117,6 +124,11 @@ export function parseLauncher(value: unknown, field = 'Launcher'): Launcher {
   if (launcher.mode === 'blank' && launcher.command) fail(`${field}.command`, 'Clear the command for a blank terminal.');
   if (launcher.mode !== 'blank' && !launcher.command.trim()) fail(`${field}.command`, 'Enter the command to launch.');
   if (launcher.mode !== 'executable' && launcher.args.length) fail(`${field}.args`, 'Separate arguments require executable mode.');
+  if (launcher.mode === 'executable') {
+    requireLiteralTerminalValue(launcher.command, `${field}.command`);
+    for (const [i, arg] of launcher.args.entries()) requireLiteralTerminalValue(arg, `${field}.args[${i}]`);
+  }
+  if (launcher.cwd === 'custom') requireLiteralTerminalValue(launcher.directory, `${field}.directory`);
   if (launcher.cwd === 'custom' && !isAbsoluteDirectory(launcher.directory)) fail(`${field}.directory`, 'Enter an absolute directory on the terminal host.');
   if (launcher.cwd !== 'custom' && launcher.directory) fail(`${field}.directory`, 'Choose Custom directory to use this path.');
   return launcher;

@@ -80,6 +80,22 @@ test('literal executable arguments and host paths survive the JSON boundary unch
   for (const path of ['C:relative', '~', './relative', '\\root-relative', 'vscode-remote://host/path']) assert.equal(isAbsoluteDirectory(path), false);
 });
 
+test('executable paths, literal arguments and directories reject VS Code substitutions in settings and imports', () => {
+  const item = { ...newLauncher('tool', 'Tool'), mode: 'executable', command: 'tool' };
+  for (const changed of [
+    { command: '${workspaceFolder}/tool' },
+    { args: ['--root=${workspaceFolder}'] },
+    { args: ['prefix${env:HOME}suffix'] },
+    { cwd: 'custom', directory: '/${fileDirname}' },
+  ]) {
+    const profile = { version: 1, launchers: [{ ...item, ...changed }], layouts: [] };
+    assert.throws(() => importProfile(JSON.stringify(profile)), /variable expression/i);
+    assert.throws(() => validateProfile(profile), /variable expression/i);
+  }
+  const line = 'echo "${HOME}"';
+  assert.equal(parseLauncher({ ...item, mode: 'shell', command: line }).command, line);
+});
+
 test('malformed, oversized or unknown fields in imports fail without partial state', () => {
   for (const input of ['{', '[]', '{"version":"1"}', 'x'.repeat(importLimit + 1)]) {
     assert.throws(() => importProfile(input));
