@@ -1,6 +1,6 @@
 # Release and Marketplace publishing
 
-Publishing is a manual, approved step. No workflow in this repository publishes to the Visual Studio Marketplace. `release.yml` only builds a VSIX and keeps it as a private workflow artifact for 30 days.
+Publishing happens only when the owner pushes a `vX.Y.Z` tag. `publish.yml` then publishes through Trusted Publishing. `release.yml` builds a VSIX artifact by hand and never publishes.
 
 ## Packaging
 
@@ -49,47 +49,40 @@ These points come from the official [Publishing Extensions](https://code.visuals
 - [ ] Install the VSIX in a clean profile and try one launcher by hand:
   `code --user-data-dir <tmp>/profile --extensions-dir <tmp>/ext --install-extension terminal-launchers.vsix`.
 - [ ] Run `npm run package:check` and review the file list.
-- [ ] Tag `vX.Y.Z` and push the tag. `release.yml` attaches the VSIX and its SHA-256 as an artifact.
+- [ ] Tag `vX.Y.Z` and push the tag. `publish.yml` publishes to the Marketplace and creates the GitHub release.
 
-### One-time setup before the first publication (owner actions)
+### Automatic publishing (Trusted Publishing)
 
-1. **Publisher** (done). The publisher ID is `muhammetalisongur`; it cannot be changed. Its domain TXT record for `masongur.com` is in Cloudflare. Verification also needs an extension that has been listed for 6 months.
-2. **Public repository** (done 2026-12-03). README images and the `bugs`/`homepage` links resolve from the public GitHub repository, and private vulnerability reporting is enabled for `SECURITY.md`.
-3. **Marketplace link.** After the first publication, set the repository's website field to the Marketplace listing.
-4. **Trusted Publishing policy.** On the publisher's management page, open **Trusted Publishing** and create a policy with:
-   - repository owner `muhammetalisongur`;
-   - repository `terminal-launchers`;
-   - workflow file `publish.yml`;
-   - environment `marketplace`.
+Pushing a version tag publishes the extension: `.github/workflows/publish.yml` runs on `v*` tags in the `marketplace` environment. That environment accepts deployments only from `v*` tags. The workflow:
 
-   Run the workflow soon after creating the policy. For private repositories Microsoft requires a run within 48 hours.
-5. **Protected environment.** In GitHub Settings → Environments, create `marketplace` with required reviewers. Every publish then needs an explicit approval.
-6. **Publish workflow.** Add the workflow below as `.github/workflows/publish.yml` in a reviewed pull request. It runs only when started by hand.
+1. checks that the tag matches `package.json`;
+2. runs typecheck, lint and tests;
+3. packages the VSIX and verifies its exact contents;
+4. publishes with `vsce publish --oidc`;
+5. creates a GitHub release with the VSIX, its SHA-256 and the changelog section.
 
-```yaml
-name: Publish to Marketplace
-on:
-  workflow_dispatch:
-permissions:
-  contents: read
-  id-token: write
-jobs:
-  publish:
-    runs-on: ubuntu-latest
-    environment: marketplace
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm test
-      - run: npm run package && npm run package:check
-      - run: npx @vscode/vsce publish --oidc --packagePath terminal-launchers.vsix
+No token is stored. The Marketplace credential lasts 15 minutes and each GitHub OIDC token can be exchanged only once.
+
+The publisher's Trusted Publishing policy is configured as follows:
+
+| Field | Value |
+| --- | --- |
+| Policy name | `GitHub release workflow` |
+| Provider | GitHub Actions |
+| Repository owner | `muhammetalisongur` |
+| Repository | `terminal-launchers` |
+| Workflow | `publish.yml` |
+| Environment | `marketplace` |
+
+To release:
+
+```sh
+# after the version bump and CHANGELOG section are merged to main
+git checkout main && git pull
+git tag v1.0.1 && git push origin v1.0.1
 ```
 
-The Marketplace credential obtained through OIDC expires after 15 minutes, and each GitHub token can be exchanged only once.
+`release.yml` remains for building a VSIX artifact by hand without publishing.
 
 ### After publishing
 
