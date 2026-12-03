@@ -53,7 +53,7 @@ These points come from the official [Publishing Extensions](https://code.visuals
 
 ### One-time setup before the first publication (owner actions)
 
-1. **Publisher.** Sign in at <https://marketplace.visualstudio.com/manage> with the owner's Microsoft account and create a publisher. The publisher ID cannot be changed later. Replace `"publisher": "publisher-pending"` in `package.json` with that ID.
+1. **Publisher** (done). The publisher ID is `muhammetalisongur`; it cannot be changed. Its domain TXT record for `masongur.com` is in Cloudflare. Verification also needs an extension that has been listed for 6 months.
 2. **Public repository** (done 2026-12-03). README images and the `bugs`/`homepage` links resolve from the public GitHub repository, and private vulnerability reporting is enabled for `SECURITY.md`.
 3. **Marketplace link.** After the first publication, set the repository's website field to the Marketplace listing.
 4. **Trusted Publishing policy.** On the publisher's management page, open **Trusted Publishing** and create a policy with:

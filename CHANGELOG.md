@@ -2,9 +2,9 @@
 
 All notable changes are listed here. The project follows [Semantic Versioning](https://semver.org/).
 
-## 1.0.0 — unreleased
+## 1.0.0 — 2026-12-03
 
-First release candidate.
+First release.
 
 - Toolbar buttons with bundled logos for AI assistant CLIs (Claude, Codex, Gemini, Copilot, Cursor, opencode, Qwen Code, Amp, Kimi) and a blank terminal, opening beside the current editor by default. Claude and Codex are listed by default; add the others with **Add AI Assistant…**.
 - `terminalLaunchers.showLauncherButton` hides the Open Launcher… toolbar button.
