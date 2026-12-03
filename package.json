@@ -68,6 +68,18 @@
         "title": "Open Terminal",
         "category": "Terminal Launchers",
         "icon": "$(terminal)"
+      },
+      {
+        "command": "terminalLaunchers.pick",
+        "title": "Open Launcher…",
+        "category": "Terminal Launchers",
+        "icon": "$(list-selection)"
+      },
+      {
+        "command": "terminalLaunchers.manage",
+        "title": "Manage Launchers…",
+        "category": "Terminal Launchers",
+        "icon": "$(settings-gear)"
       }
     ],
     "menus": {
@@ -75,19 +87,46 @@
         {
           "command": "terminalLaunchers.claude",
           "group": "navigation@90",
-          "when": "isWorkspaceTrusted"
+          "when": "isWorkspaceTrusted && terminalLaunchers.show.claude"
         },
         {
           "command": "terminalLaunchers.codex",
           "group": "navigation@91",
-          "when": "isWorkspaceTrusted"
+          "when": "isWorkspaceTrusted && terminalLaunchers.show.codex"
         },
         {
           "command": "terminalLaunchers.terminal",
           "group": "navigation@92",
+          "when": "isWorkspaceTrusted && terminalLaunchers.show.terminal"
+        },
+        {
+          "command": "terminalLaunchers.pick",
+          "group": "navigation@93",
+          "when": "isWorkspaceTrusted"
+        },
+        {
+          "command": "terminalLaunchers.manage",
+          "group": "3_open@15",
           "when": "isWorkspaceTrusted"
         }
       ]
+    },
+    "configuration": {
+      "title": "Terminal Launchers",
+      "properties": {
+        "terminalLaunchers.profile": {
+          "scope": "window",
+          "type": [
+            "object",
+            "null"
+          ],
+          "default": null,
+          "description": "Versioned launchers and layouts. Run Manage Launchers to edit. A workspace profile replaces the entire user profile."
+        }
+      }
     }
-  }
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ]
 }
