@@ -38,3 +38,11 @@ It verifies these behaviours in the real workbench:
 - Remote SSH, WSL and Dev Containers: URI handling is unit-tested with `vscode-remote` fixtures; no remote session was run.
 - VS Code for the Web: unsupported. The extension has no browser entry point.
 - Screen reader output: the UI uses native Quick Picks and input boxes; it was not tested with a screen reader.
+
+## Package contents
+
+`npm run package:check` reads the built VSIX and fails unless it contains exactly the compiled `out/*.js`, the icon, README, CHANGELOG, LICENSE and the manifest. CI runs it on every platform.
+
+## Screenshots
+
+`pwsh scripts/smoke.ps1 -Vsix terminal-launchers.vsix -Screenshots media/screenshots` drives the same isolated workbench into four states and captures the window. The README screenshots come from this run; they are not mock-ups.

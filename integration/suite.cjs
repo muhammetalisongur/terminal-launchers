@@ -65,7 +65,7 @@ exports.run = async () => {
     assert.equal(typeof cwd === 'string' ? cwd : cwd.fsPath, folder.uri.fsPath);
     report.push('Welcome remained in group 1. The focused terminal editor appeared in group 2.');
 
-    const doc = await vscode.workspace.openTextDocument(vscode.Uri.joinPath(folder.uri,'scheduler.ts'));
+    const doc = await vscode.workspace.openTextDocument(vscode.Uri.joinPath(folder.uri,'src','scheduler.ts'));
     const source = () => vscode.window.showTextDocument(doc, vscode.ViewColumn.One);
     await source();
     await launchBlank();

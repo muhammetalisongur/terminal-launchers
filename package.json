@@ -2,6 +2,12 @@
   "name": "terminal-launchers",
   "displayName": "Terminal Launchers",
   "description": "Open terminals beside your editor, choose a launcher, and arrange repeatable command layouts.",
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#0b1626",
+    "theme": "dark"
+  },
+  "pricing": "Free",
   "version": "1.0.0",
   "publisher": "publisher-pending",
   "license": "MIT",
@@ -9,6 +15,10 @@
     "type": "git",
     "url": "https://github.com/muhammetalisongur/terminal-launchers.git"
   },
+  "bugs": {
+    "url": "https://github.com/muhammetalisongur/terminal-launchers/issues"
+  },
+  "homepage": "https://github.com/muhammetalisongur/terminal-launchers#readme",
   "engines": {
     "vscode": "^1.96.0"
   },
@@ -20,7 +30,11 @@
     "launcher",
     "layout",
     "shell",
-    "workspace"
+    "workspace",
+    "claude",
+    "codex",
+    "cli",
+    "editor group"
   ],
   "main": "./out/extension.js",
   "extensionKind": [
@@ -37,11 +51,12 @@
   "scripts": {
     "build": "tsc -p .",
     "typecheck": "tsc -p . --noEmit",
-    "lint": "biome lint src test integration",
+    "lint": "biome lint src test integration scripts",
     "test": "npm run build && node --test",
     "vscode:prepublish": "npm run build",
     "package": "vsce package --no-dependencies --out terminal-launchers.vsix",
-    "smoke": "npm run package && pwsh -NoProfile -File scripts/smoke.ps1 -Vsix terminal-launchers.vsix && pwsh -NoProfile -File scripts/smoke.ps1 -Vsix terminal-launchers.vsix -Restricted"
+    "smoke": "npm run package && pwsh -NoProfile -File scripts/smoke.ps1 -Vsix terminal-launchers.vsix && pwsh -NoProfile -File scripts/smoke.ps1 -Vsix terminal-launchers.vsix -Restricted",
+    "package:check": "node scripts/check-package.cjs terminal-launchers.vsix"
   },
   "devDependencies": {
     "typescript": "5.9.3",
@@ -135,5 +150,12 @@
   },
   "activationEvents": [
     "onStartupFinished"
+  ],
+  "files": [
+    "out/*.js",
+    "media/icon.png",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
   ]
 }
