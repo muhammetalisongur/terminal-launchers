@@ -80,6 +80,12 @@
         "title": "Manage Launchers…",
         "category": "Terminal Launchers",
         "icon": "$(settings-gear)"
+      },
+      {
+        "command": "terminalLaunchers.layout",
+        "title": "Open Layout…",
+        "category": "Terminal Launchers",
+        "icon": "$(layout)"
       }
     ],
     "menus": {
