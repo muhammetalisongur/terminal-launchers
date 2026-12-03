@@ -1,0 +1,93 @@
+{
+  "name": "terminal-launchers",
+  "displayName": "Terminal Launchers",
+  "description": "Open terminals beside your editor, choose a launcher, and arrange repeatable command layouts.",
+  "version": "1.0.0",
+  "publisher": "publisher-pending",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/muhammetalisongur/terminal-launchers.git"
+  },
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "terminal",
+    "launcher",
+    "layout",
+    "shell",
+    "workspace"
+  ],
+  "main": "./out/extension.js",
+  "extensionKind": [
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "scripts": {
+    "build": "tsc -p .",
+    "typecheck": "tsc -p . --noEmit",
+    "lint": "biome lint src test",
+    "test": "npm run build && node --test",
+    "vscode:prepublish": "npm run build",
+    "package": "vsce package --no-dependencies --out terminal-launchers.vsix"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "@types/vscode": "1.96.0",
+    "@types/node": "^22.0.0",
+    "@vscode/vsce": "4.1.1",
+    "@biomejs/biome": "2.6.9"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "terminalLaunchers.claude",
+        "title": "Open Claude",
+        "category": "Terminal Launchers",
+        "icon": "$(sparkle)"
+      },
+      {
+        "command": "terminalLaunchers.codex",
+        "title": "Open Codex",
+        "category": "Terminal Launchers",
+        "icon": "$(code)"
+      },
+      {
+        "command": "terminalLaunchers.terminal",
+        "title": "Open Terminal",
+        "category": "Terminal Launchers",
+        "icon": "$(terminal)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "terminalLaunchers.claude",
+          "group": "navigation@90",
+          "when": "isWorkspaceTrusted"
+        },
+        {
+          "command": "terminalLaunchers.codex",
+          "group": "navigation@91",
+          "when": "isWorkspaceTrusted"
+        },
+        {
+          "command": "terminalLaunchers.terminal",
+          "group": "navigation@92",
+          "when": "isWorkspaceTrusted"
+        }
+      ]
+    }
+  }
+}
