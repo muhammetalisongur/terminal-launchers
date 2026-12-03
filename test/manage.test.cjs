@@ -8,12 +8,15 @@ function fixture(steps, settings = {}) {
   const pending = [...steps];
   const writes = [];
   const notices = [];
+  const opened = [];
   const state = { unrelated: { keep: true }, ...settings };
   const remoteFixture = { scheme: 'file', toString: () => 'file:///fixture' };
   const imported = defaults();
   imported.launchers[0].name = 'Imported launcher';
   const api = {
     QuickPickItemKind: { Separator: -1 },
+    Uri: { parse: value => ({ external: value }) },
+    env: { openExternal: async uri => { opened.push(uri.external); return true; } },
     ConfigurationTarget: { Workspace: 2, Global: 1 },
     workspace: {
       isTrusted: true, workspaceFolders: [{ uri: remoteFixture }],
@@ -66,7 +69,7 @@ function fixture(steps, settings = {}) {
   } finally {
     Module._load = load;
   }
-  return { state, writes, notices, run: async () => { await manage(); assert.equal(pending.length, 0); } };
+  return { state, writes, notices, opened, run: async () => { await manage(); assert.equal(pending.length, 0); } };
 }
 
 test('reviewing an imported launcher and cancelling leaves settings untouched', async () => {
@@ -117,4 +120,14 @@ test('duplicating preserves settings, reordering changes order, and deletion rep
   assert.equal(host.state.user.launchers[1].command, 'claude');
   assert.deepEqual(host.state.user.layouts[0].launchers, ['codex']);
   assert.equal(host.state.user.layouts[0].focus, 'codex');
+});
+
+test('logo sources open only after an explicit choice and never change settings', async () => {
+  const cancelled = fixture(['l/0', 'edit', 'icon', 'sources', undefined, undefined, undefined]);
+  await cancelled.run();
+  assert.deepEqual(cancelled.opened, []);
+  const host = fixture(['l/0', 'edit', 'icon', 'sources', 'openai', undefined, undefined]);
+  await host.run();
+  assert.deepEqual(host.opened, ['https://openai.com/brand/']);
+  assert.equal(host.writes.length, 0);
 });
