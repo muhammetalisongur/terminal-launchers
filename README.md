@@ -60,7 +60,7 @@ For each launcher you can set:
 | Working directory | Active file's workspace folder (default), a workspace folder you choose at launch, the active file's directory, or a custom absolute path |
 | On launch | Create a new terminal, or focus a terminal this launcher already opened |
 | Icon and color | A built-in VS Code icon and a terminal ANSI color, or your own image (see below) |
-| Visibility | Hide a launcher, including the three presets, without deleting it |
+| Visibility | Hide a launcher, including the built-in ones, without deleting it |
 
 You can also duplicate, reorder and delete launchers. The manager validates every field before saving and explains what to change.
 
@@ -106,9 +106,7 @@ A layout opens several launchers in a fixed order and then focuses the one you p
 - Reuse only applies to terminals this extension opened in the current window. A terminal you opened yourself is never reused, even if it has the same name.
 - Reuse focuses the existing terminal. It never types a second command into it, because an interactive program such as `claude` may still be running there.
 - If you close an owned terminal, the next launch creates a new one.
-- If `claude` or `codex` is not on the terminal host's `PATH`, you get a message with **Installation guide** (the official setup page) and **Try anyway**. The extension never installs tools or changes `PATH`.
-  - Claude Code: <https://code.claude.com/docs/en/setup>
-  - Codex CLI: <https://developers.openai.com/codex/cli/>
+- If an assistant's CLI, such as `claude`, `codex` or `gemini`, is not on the terminal host's `PATH`, you get a message with two choices: **Installation guide**, which opens that tool's official setup page, and **Try anyway**. The extension never installs tools or changes `PATH`.
 
 ## Settings, Settings Sync and workspaces
 
@@ -132,7 +130,7 @@ Settings Sync carries commands, settings and embedded icon images, not tools. On
       "id": "dev-server", "name": "Dev Server", "enabled": true,
       "mode": "shell", "command": "npm run dev", "args": [],
       "location": "panel", "reuse": true, "cwd": "workspace", "directory": "",
-      "icon": "server", "color": "terminal.ansiGreen"
+      "icon": "server", "iconImage": "", "color": "terminal.ansiGreen"
     }
   ],
   "layouts": []
@@ -158,7 +156,7 @@ VS Code variables such as `${workspaceFolder}` are not allowed in executable pat
 ## Troubleshooting
 
 - **No buttons in the title bar**: open a file or the Welcome page, trust the workspace, and check the title bar's `…` menu. Hidden presets can be enabled again in Manage Launchers.
-- **"Could not find claude/codex"**: install the CLI on the machine where the terminal runs (the remote host in remote windows), then restart VS Code so it sees the new `PATH`. **Try anyway** helps when your shell profile adds the tool to `PATH`.
+- **"Could not find claude" (or another CLI)**: install the CLI on the machine where the terminal runs (the remote host in remote windows), then restart VS Code so it sees the new `PATH`. **Try anyway** helps when your shell profile adds the tool to `PATH`.
 - **"The launcher profile changed"**: settings changed while a picker was open. Open the picker again to review the current command.
 - **Working directory errors**: the active file's folder may be gone, or a custom path may not exist on the terminal host. Choose another directory type or path.
 - **Settings are invalid**: the manager shows the first problem with its field name. Fix it in settings JSON or use **Restore Presets…** / **Remove Workspace Override…**.
