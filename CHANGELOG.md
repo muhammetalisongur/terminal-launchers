@@ -1,0 +1,18 @@
+# Changelog
+
+All notable changes are listed here. The project follows [Semantic Versioning](https://semver.org/).
+
+## 1.0.0 — unreleased
+
+First release candidate.
+
+- Toolbar presets for Claude, Codex and a blank terminal, in that order, opening beside the current editor by default.
+- Open Launcher picker for every enabled launcher, plus Open Layout and Manage Launchers.
+- Native Manage Launchers editor: add, edit, duplicate, hide, reorder and delete launchers and layouts.
+- Three command types: default shell, shell command line, executable with literal arguments.
+- Launch locations: beside the current editor, current editor group, terminal panel.
+- Working directories: active file's workspace folder, a workspace folder chosen at launch, the active file's directory, or a custom absolute path.
+- Reuse of terminals created by this extension only; reuse focuses and never sends a second command.
+- Layouts that open launchers in order and focus a chosen member, with a guard against duplicate sets.
+- Versioned JSON import with preview and export; user and workspace profiles.
+- Disabled in Restricted Mode; VS Code `${…}` variables rejected in executable paths, arguments and directories.
