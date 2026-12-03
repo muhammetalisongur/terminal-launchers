@@ -11,7 +11,22 @@ async function until(description, check) {
     if (value) return value;
     await delay(75);
   }
-  throw new Error(`Timed out waiting for ${description}`);
+  throw new Error(`Timed out waiting for ${description}; terminals: [${vscode.window.terminals.map(t => t.name).join(', ')}]`);
+}
+
+// Starts a command that shows a quick pick and presses Enter until the pick is taken, instead of guessing how long
+// the picker takes to appear. Returns once accepted() holds or the command settles; the command's promise is returned.
+async function choose(command, accepted = () => false) {
+  const pending = Promise.resolve(vscode.commands.executeCommand(command));
+  let settled = false;
+  pending.then(() => { settled = true; }, () => { settled = true; });
+  const deadline = Date.now() + 12000;
+  while (!settled && !accepted()) {
+    if (Date.now() > deadline) throw new Error(`Timed out waiting for the ${command} picker`);
+    await vscode.commands.executeCommand('workbench.action.acceptSelectedQuickOpenItem');
+    await delay(100);
+  }
+  return { pending };
 }
 
 exports.run = async () => {
@@ -107,9 +122,8 @@ exports.run = async () => {
 
     // Harmless commands only: each exits immediately with a known code through the real picker.
     const viaPicker = async () => {
-      const pending = vscode.commands.executeCommand('terminalLaunchers.pick');
-      await delay(600);
-      await vscode.commands.executeCommand('workbench.action.acceptSelectedQuickOpenItem');
+      const known = new Set(vscode.window.terminals);
+      const { pending } = await choose('terminalLaunchers.pick', () => vscode.window.terminals.some(t => !known.has(t)));
       await pending;
     };
     const comspec = process.env.ComSpec;
@@ -137,18 +151,19 @@ exports.run = async () => {
     await until('all terminals disposed', () => !vscode.window.terminals.length);
     await source();
     const member = (id, name) => ({...launcher, id, name, mode: 'blank', command: '', args: [], cwd: 'workspace', directory: '', location: 'beside', reuse: false});
-    await config.update('profile', {version: 1, launchers: [member('left', 'Layout One'), member('right', 'Layout Two')],
-      layouts: [{id: 'pair', name: 'Pair', launchers: ['left', 'right'], focus: 'left'}]}, vscode.ConfigurationTarget.Global);
-    const first = vscode.commands.executeCommand('terminalLaunchers.layout');
-    await delay(600);
-    await vscode.commands.executeCommand('workbench.action.acceptSelectedQuickOpenItem');
-    const second = vscode.commands.executeCommand('terminalLaunchers.layout');
-    await delay(600);
-    await vscode.commands.executeCommand('workbench.action.acceptSelectedQuickOpenItem');
-    await Promise.all([first, second]);
-    await until('layout terminals', () => vscode.window.terminals.length === 2);
+    // Five members keep the layout opening (each waits for its terminal host) while the second request arrives.
+    const names = ['Layout One', 'Layout Two', 'Layout Three', 'Layout Four', 'Layout Five'];
+    const members = names.map((name, i) => member(`m${i}`, name));
+    await config.update('profile', {version: 1, launchers: members,
+      layouts: [{id: 'set', name: 'Set', launchers: members.map(m => m.id), focus: 'm0'}]}, vscode.ConfigurationTarget.Global);
+    let firstDone = false;
+    const first = await choose('terminalLaunchers.layout', () => vscode.window.terminals.length > 0);
+    first.pending.then(() => { firstDone = true; }, () => { firstDone = true; });
+    const second = await choose('terminalLaunchers.layout');
+    assert.equal(firstDone, false, 'The first layout finished before the second request; the guard was not exercised.');
+    await Promise.all([first.pending, second.pending]);
     await delay(500);
-    assert.deepEqual(vscode.window.terminals.map(t => t.name), ['Layout One', 'Layout Two']);
+    assert.deepEqual(vscode.window.terminals.map(t => t.name), names);
     await until('layout focus', () => vscode.window.activeTerminal?.name === 'Layout One');
     assert.equal(tabs.all.length, 2);
     report.push('A layout opened its members in order beside the source, focused the chosen member, and a second Open Layout request issued immediately afterwards added no duplicate set.');
