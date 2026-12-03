@@ -1,7 +1,7 @@
 {
   "name": "terminal-launchers",
   "displayName": "Terminal Launchers",
-  "description": "Open terminals beside your editor, choose a launcher, and arrange repeatable command layouts.",
+  "description": "Open terminals and AI coding CLIs (Claude, Codex, Gemini and more) beside your editor, manage launchers, and open repeatable terminal layouts.",
   "icon": "media/icon.png",
   "galleryBanner": {
     "color": "#0b1626",
@@ -30,11 +30,12 @@
     "launcher",
     "layout",
     "shell",
-    "workspace",
     "claude",
     "codex",
-    "cli",
-    "editor group"
+    "gemini",
+    "copilot",
+    "ai",
+    "cli"
   ],
   "main": "./out/extension.js",
   "extensionKind": [

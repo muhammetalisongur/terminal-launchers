@@ -12,7 +12,7 @@ npm run package:check    # fails unless the VSIX holds exactly the allowed files
 npm run smoke            # Windows: real workbench, trusted and Restricted Mode
 ```
 
-The `files` allowlist in `package.json` limits the package to `out/*.js`, `media/icon.png`, `README.md`, `CHANGELOG.md` and `LICENSE`. `package:check` reads the VSIX itself and rejects any other entry, such as sources, tests, scripts, screenshots, `.env` files or `node_modules`. The extension has no runtime dependencies, so packaging uses `--no-dependencies`.
+The `files` allowlist in `package.json` limits the package to `out/*.js`, `media/icon.png`, `media/logos/*.svg`, `README.md`, `CHANGELOG.md`, `LICENSE` and `THIRD_PARTY_NOTICES.md`. `package:check` reads the VSIX itself and rejects any other entry, such as sources, tests, scripts, screenshots, `.env` files or `node_modules`. The extension has no runtime dependencies, so packaging uses `--no-dependencies`.
 
 Screenshots stay in the repository and are not packaged. On the Marketplace, `vsce` rewrites the README's relative image links to the GitHub repository given in `repository`, using the `main` branch.
 
@@ -54,15 +54,15 @@ These points come from the official [Publishing Extensions](https://code.visuals
 ### One-time setup before the first publication (owner actions)
 
 1. **Publisher.** Sign in at <https://marketplace.visualstudio.com/manage> with the owner's Microsoft account and create a publisher. The publisher ID cannot be changed later. Replace `"publisher": "publisher-pending"` in `package.json` with that ID.
-2. **Public images and links.** The repository is private, so README images and the `bugs`/`homepage` links would not resolve for Marketplace visitors. Before publishing, either make the repository public, or package with `vsce package --baseImagesUrl <public https URL> --baseContentUrl <public https URL>` and update `bugs`/`homepage`.
-3. **Private vulnerability reporting.** Enable it under repository Settings → Security once the repository is public. `SECURITY.md` points there.
+2. **Public repository** (done 2026-12-03). README images and the `bugs`/`homepage` links resolve from the public GitHub repository, and private vulnerability reporting is enabled for `SECURITY.md`.
+3. **Marketplace link.** After the first publication, set the repository's website field to the Marketplace listing.
 4. **Trusted Publishing policy.** On the publisher's management page, open **Trusted Publishing** and create a policy with:
    - repository owner `muhammetalisongur`;
    - repository `terminal-launchers`;
    - workflow file `publish.yml`;
    - environment `marketplace`.
 
-   For a private repository, run the workflow within 48 hours of creating the policy.
+   Run the workflow soon after creating the policy. For private repositories Microsoft requires a run within 48 hours.
 5. **Protected environment.** In GitHub Settings → Environments, create `marketplace` with required reviewers. Every publish then needs an explicit approval.
 6. **Publish workflow.** Add the workflow below as `.github/workflows/publish.yml` in a reviewed pull request. It runs only when started by hand.
 

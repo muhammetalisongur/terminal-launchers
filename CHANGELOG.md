@@ -16,6 +16,5 @@ First release candidate.
 - Reuse of terminals created by this extension only; reuse focuses and never sends a second command.
 - Layouts that open launchers in order and focus a chosen member, with a guard against duplicate sets.
 - Versioned JSON import with preview and export; user and workspace profiles.
-- **Where to Find Logos…** in the icon list links to official and open logo sources; no third-party logos are bundled.
-- Custom icon images (up to 16 KiB) embedded in settings, so Settings Sync and exports carry them to other machines.
+- Custom icon images (up to 16 KiB) embedded in settings, so Settings Sync and exports carry them to other machines. **Where to Find Logos…** links to logo sources for tools outside the assistant list.
 - Disabled in Restricted Mode; VS Code `${…}` variables rejected in executable paths, arguments and directories.
