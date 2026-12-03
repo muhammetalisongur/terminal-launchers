@@ -58,6 +58,14 @@ Choose **Icon → Choose Image File…** to use any PNG, SVG, JPEG, GIF or WebP 
 
 The image is copied into the launcher's settings as embedded data, not stored as a file path. Settings Sync and profile exports therefore carry it to your other machines, where it appears without any extra files. Each machine writes the image once into the extension's own storage folder. If the image cannot be used, the launcher falls back to its built-in icon.
 
+**Where to find logos.** **Where to Find Logos…** in the icon list opens one of these pages in your browser:
+
+- [OpenAI brand assets](https://openai.com/brand/)
+- [Simple Icons](https://simpleicons.org/)
+- [LobeHub Icons](https://github.com/lobehub/lobe-icons)
+
+Download an SVG, or a small PNG, and choose it once. Logos are trademarks of their owners, so follow each brand's usage terms. Terminal Launchers does not include third-party logos.
+
 Toolbar buttons cannot use your images, because VS Code requires toolbar icons to be part of the published extension. They keep their built-in icons.
 
 ![A terminal tab showing an image icon chosen in Manage Launchers](media/screenshots/image-icon.png)

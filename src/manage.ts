@@ -11,6 +11,19 @@ const separator = (label: string): Row => ({ key: '', label, kind: vscode.QuickP
 const pick = async (title: string, items: Row[], placeHolder = 'Choose an item') =>
   (await vscode.window.showQuickPick(items, { title, placeHolder, ignoreFocusOut: true, matchOnDescription: true }))?.key;
 
+// Opened only when the user picks one. Logos remain their owners' trademarks; the extension ships none.
+export const logoSources = [
+  { key: 'openai', label: 'OpenAI brand assets', detail: 'Official OpenAI logos and usage guidelines', url: 'https://openai.com/brand/' },
+  { key: 'simple-icons', label: 'Simple Icons', detail: 'SVG logos for many developer tools and AI products', url: 'https://simpleicons.org/' },
+  { key: 'lobehub', label: 'LobeHub Icons', detail: 'SVG and PNG logos for AI models and assistants', url: 'https://github.com/lobehub/lobe-icons' },
+];
+
+async function showLogoSources() {
+  const source = await vscode.window.showQuickPick(logoSources, { title: 'Where to find logos',
+    placeHolder: 'Download an SVG or PNG, then choose it with Choose Image File. Follow each brand’s usage terms.' });
+  if (source) await vscode.env.openExternal(vscode.Uri.parse(source.url));
+}
+
 const locationLabels = { beside: 'Beside the current editor', current: 'Current editor group', panel: 'Terminal panel' };
 const cwdLabels = { workspace: "Active file’s workspace folder", select: 'Choose a workspace folder at launch', file: "Active file’s directory", custom: 'Custom directory' };
 const modeLabels = { blank: 'Default shell', shell: 'Shell command', executable: 'Executable with arguments' };
@@ -141,10 +154,12 @@ async function editLauncher(initial: Launcher): Promise<Launcher | undefined> {
         const choice = await pick('Launcher icon', [
           row('file', '$(file-media) Choose Image File…', `PNG, SVG, JPEG, GIF or WebP up to ${imageLimit / 1024} KiB · saved in settings`),
           ...(item.iconImage ? [row('clear', '$(close) Remove Image')] : []),
+          row('sources', '$(link-external) Where to Find Logos…', 'Open a logo source in your browser'),
           separator('Built-in icons'), ...icons.map(icon => row(`i/${icon}`, `$(${icon}) ${icon}`))
         ], 'An image replaces the built-in icon on terminal tabs and in pickers');
         if (choice === 'file') item.iconImage = await chooseImage() ?? item.iconImage;
         else if (choice === 'clear') item.iconImage = '';
+        else if (choice === 'sources') await showLogoSources();
         else if (choice) { item.icon = choice.slice(2); item.iconImage = ''; }
         break;
       }
