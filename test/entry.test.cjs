@@ -78,3 +78,13 @@ for (const id of ['pick', 'layout']) {
     assert.match(h.errors[0], /profile changed/);
   });
 }
+
+test('an assistant toolbar command that is not in the profile explains how to add it and launches nothing', async () => {
+  const h = host();
+  await h.activate();
+  let notice;
+  h.api.window.showInformationMessage = text => { notice = text; };
+  await h.invoke('gemini');
+  assert.deepEqual(h.launches, []);
+  assert.match(notice, /Manage Launchers/);
+});

@@ -1,9 +1,10 @@
 import * as vscode from 'vscode';
 import { manage, readProfile } from './manage';
 import { Runner, terminalIcon } from './launch';
-import { defaults, type Launcher, type Profile } from './model';
+import { assistantLauncher, newLauncher, type Launcher, type Profile } from './model';
+import { presetIds } from './catalog';
+import { setAssetRoot } from './icons';
 
-const presets = ['claude', 'codex', 'terminal'] as const;
 
 // Commands and title actions have static IDs. Visibility follows the effective profile.
 async function refreshButtons(): Promise<void> {
@@ -13,7 +14,7 @@ async function refreshButtons(): Promise<void> {
   } catch {
     // Invalid settings must never expose a runnable preset.
   }
-  await Promise.all(presets.map(id => vscode.commands.executeCommand(
+  await Promise.all(presetIds.map(id => vscode.commands.executeCommand(
     'setContext', `terminalLaunchers.show.${id}`, launchers.some(item => item.enabled && item.id === id)
   )));
 }
@@ -25,6 +26,7 @@ function verifySelection(snapshot: Profile): void {
 }
 
 export function activate(context: vscode.ExtensionContext) {
+  setAssetRoot(context.extensionUri);
   const storage = context.globalStorageUri.fsPath;
   const runner = new Runner(storage);
   context.subscriptions.push(runner);
@@ -37,16 +39,16 @@ export function activate(context: vscode.ExtensionContext) {
       }
     }));
   };
-  for (const id of presets) {
+  for (const id of presetIds) {
     register(id, async () => {
       const profile = readProfile();
       const launcher = profile.launchers.find(item => item.id === id && item.enabled);
       if (!launcher) {
-        void vscode.window.showInformationMessage('This preset is hidden. Open Manage Launchers to enable it.');
+        void vscode.window.showInformationMessage('This launcher is not in your list or is hidden. Add or enable it in Manage Launchers.');
         return;
       }
-      const original = defaults().launchers.find(item => item.id === id);
-      if (launcher.command !== original?.command || launcher.mode !== original.mode || launcher.args.length) {
+      const original = id === 'terminal' ? newLauncher('terminal', 'Terminal') : assistantLauncher(id);
+      if (launcher.command !== original.command || launcher.mode !== original.mode || launcher.args.length) {
         const detail = launcher.mode === 'blank' ? 'Open the default shell' : [launcher.command, ...launcher.args.map(arg => JSON.stringify(arg))].join(' ');
         const answer = await vscode.window.showWarningMessage('This preset has a custom command.', {
           modal: true, detail: `${launcher.name}\n${launcher.mode}: ${detail}`

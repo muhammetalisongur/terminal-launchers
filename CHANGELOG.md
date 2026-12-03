@@ -6,7 +6,8 @@ All notable changes are listed here. The project follows [Semantic Versioning](h
 
 First release candidate.
 
-- Toolbar presets for Claude, Codex and a blank terminal, in that order, opening beside the current editor by default.
+- Toolbar buttons with bundled logos for AI assistant CLIs (Claude, Codex, Gemini, Copilot, Cursor, opencode, Qwen Code, Amp, Kimi) and a blank terminal, opening beside the current editor by default. Claude and Codex are listed by default; add the others with **Add AI Assistant…**.
+- `terminalLaunchers.showLauncherButton` hides the Open Launcher… toolbar button.
 - Open Launcher picker for every enabled launcher, plus Open Layout and Manage Launchers.
 - Native Manage Launchers editor: add, edit, duplicate, hide, reorder and delete launchers and layouts.
 - Three command types: default shell, shell command line, executable with literal arguments.

@@ -1,7 +1,10 @@
+import { assistants, logoIcons } from './catalog';
+
 export const locations = ['beside', 'current', 'panel'] as const;
 export const modes = ['blank', 'shell', 'executable'] as const;
 export const directories = ['workspace', 'select', 'file', 'custom'] as const;
-export const icons = ['terminal', 'sparkle', 'terminal-bash', 'terminal-cmd', 'code', 'comment-discussion', 'server', 'tools', 'rocket', 'database', 'beaker'] as const;
+export const codicons = ['terminal', 'sparkle', 'terminal-bash', 'terminal-cmd', 'code', 'comment-discussion', 'server', 'tools', 'rocket', 'database', 'beaker'] as const;
+export const icons: readonly string[] = [...codicons, ...logoIcons];
 export const colors = ['', ...['Blue', 'Cyan', 'Green', 'Magenta', 'Red', 'Yellow', 'White', 'Black'].map(name => `terminal.ansi${name}`)];
 export const importLimit = 1024 * 1024;
 export const imageExtensions = ['png', 'svg', 'jpg', 'jpeg', 'gif', 'webp'];
@@ -43,12 +46,19 @@ export function newLauncher(id: string, name: string): Launcher {
     enabled: true, reuse: false, location: 'beside', cwd: 'workspace', directory: '' };
 }
 
+/** A launcher for a catalog assistant, matching its toolbar preset. */
+export function assistantLauncher(id: string): Launcher {
+  const item = assistants.find(entry => entry.id === id);
+  if (!item) throw new Error(`Unknown assistant ${id}.`);
+  return { ...newLauncher(item.id, item.name), mode: 'shell', command: item.command, icon: `logo-${item.id}` };
+}
+
 export function defaults(): Profile {
   return {
     version: 1,
     launchers: [
-      { ...newLauncher('claude', 'Claude'), mode: 'shell', command: 'claude', icon: 'sparkle' },
-      { ...newLauncher('codex', 'Codex'), mode: 'shell', command: 'codex', icon: 'code' },
+      assistantLauncher('claude'),
+      assistantLauncher('codex'),
       newLauncher('terminal', 'Terminal')
     ],
     layouts: [{ id: 'claude-codex', name: 'Claude + Codex', launchers: ['claude', 'codex'], focus: 'claude' }]

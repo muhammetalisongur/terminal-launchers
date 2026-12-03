@@ -18,9 +18,16 @@ Screenshots stay in the repository and are not packaged. On the Marketplace, `vs
 
 ## Choice of license
 
-MIT: it is short, widely understood and lets companies use and fork the extension without legal review. The extension contains no third-party code or artwork that would require another license. The logo is original. The icons are VS Code's built-in codicons, which are referenced by name and not shipped.
+MIT: it is short, widely understood and lets companies use and fork the extension without legal review. The extension logo is original. The assistant logos in `media/logos/` are derived from LobeHub Icons, which is MIT-licensed; its notice ships in `THIRD_PARTY_NOTICES.md`.
 
-The prototype's backup contained artwork copied from installed Claude and Codex extensions. Redistributing it would need permission from the brand owners. That artwork is not used. Product names appear only to describe the CLIs the presets start, together with a statement that this extension is independent.
+The prototype's artwork, which was copied from the installed Claude and Codex extensions, is not used.
+
+The assistant logos are trademarks of their owners. Anthropic's and OpenAI's published brand terms require permission for logo use, and that permission has not been obtained. The owner accepted the risk of bundling them, following common practice in extensions such as CLI Dock. If a trademark owner complains, the Marketplace may remove the extension. The mitigations are:
+
+- the logos identify only the CLI each button starts;
+- they are not used in the extension's own branding or icon;
+- the README and notices state that the extension is independent;
+- `scripts/build-logos.cjs` can regenerate or drop any logo quickly.
 
 ## Marketplace authentication (verified 2026-12-03)
 
