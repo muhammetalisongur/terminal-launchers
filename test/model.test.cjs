@@ -75,7 +75,7 @@ test('literal executable arguments and host paths survive the JSON boundary unch
   for (const directory of ['C:\\Work Trees\\App', '\\\\host\\share\\name', '/Users/test/work', '/home/dev/project']) {
     const item = { ...newLauncher('tool', 'Tool'), mode: 'executable', command: 'tool', args, cwd: 'custom', directory };
     const profile = { version: 1, launchers: [item], layouts: [] };
-    assert.deepEqual(importProfile('\uFEFF' + exportProfile(profile)), profile);
+    assert.deepEqual(importProfile(`\uFEFF${exportProfile(profile)}`), profile);
   }
   for (const path of ['C:relative', '~', './relative', '\\root-relative', 'vscode-remote://host/path']) assert.equal(isAbsoluteDirectory(path), false);
 });
