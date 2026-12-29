@@ -2,6 +2,11 @@
 
 All notable changes are listed here. The project follows [Semantic Versioning](https://semver.org/).
 
+## 1.0.1 — 2026-12-29
+
+- The README opens with an animation of the toolbar buttons and the launcher list.
+- A sponsor link on the extension page.
+
 ## 1.0.0 — 2026-12-03
 
 First release.

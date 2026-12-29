@@ -8,7 +8,7 @@
     "theme": "dark"
   },
   "pricing": "Free",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "publisher": "muhammetalisongur",
   "license": "MIT",
   "repository": {
@@ -17,6 +17,9 @@
   },
   "bugs": {
     "url": "https://github.com/muhammetalisongur/terminal-launchers/issues"
+  },
+  "sponsor": {
+    "url": "https://github.com/sponsors/muhammetalisongur"
   },
   "homepage": "https://github.com/muhammetalisongur/terminal-launchers#readme",
   "engines": {
