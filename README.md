@@ -2,9 +2,11 @@
 
 Open terminals beside your editor with one click, keep a list of the commands you start every day, and open a set of them at once.
 
-Terminal Launchers is an independent extension. It is not affiliated with, endorsed by or supported by Anthropic, OpenAI, Google, GitHub or any other AI provider. The assistant buttons start command-line tools such as `claude`, `codex` or `gemini` that you have installed yourself. Their logos identify those tools and belong to their owners; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+![A click opens a terminal beside the file; then Dev Server is chosen from the launcher list and runs in the panel](media/demo.gif)
 
-![A terminal opened beside a TypeScript file, with the launcher buttons in the editor title bar](media/screenshots/terminal-beside.png)
+**Install:** search for "Terminal Launchers" in the VS Code Extensions view, or get it from the [Marketplace](https://marketplace.visualstudio.com/items?itemName=muhammetalisongur.terminal-launchers).
+
+Terminal Launchers is an independent extension. It is not affiliated with, endorsed by or supported by Anthropic, OpenAI, Google, GitHub or any other AI provider. The assistant buttons start command-line tools such as `claude`, `codex` or `gemini` that you have installed yourself. Their logos identify those tools and belong to their owners; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Quick start
 
@@ -147,9 +149,9 @@ VS Code variables such as `${workspaceFolder}` are not allowed in executable pat
 
 | Environment | Status |
 | --- | --- |
-| VS Code desktop 1.96 or later, Windows | Supported; verified in a real VS Code window |
-| VS Code desktop, macOS and Linux | Supported; covered by automated unit tests in CI, not yet verified in a real VS Code window |
-| Remote SSH, WSL, Dev Containers | Supported by design: the extension runs on the remote host, and paths and `PATH` belong to that host. Not yet verified in a real session |
+| VS Code desktop 1.96 or later, Windows | Supported |
+| VS Code desktop, macOS and Linux | Supported |
+| Remote SSH, WSL, Dev Containers | Supported. The extension runs on the remote host, so paths and `PATH` are those of that host |
 | VS Code for the Web (vscode.dev, github.dev) | Not supported. No browser build is provided |
 | Virtual workspaces | Not supported |
 
