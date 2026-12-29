@@ -167,6 +167,10 @@ VS Code variables such as `${workspaceFolder}` are not allowed in executable pat
 
 No telemetry, analytics, advertising, accounts or network requests. Profiles stay in your VS Code settings and the files you export.
 
+## Support
+
+If Terminal Launchers is useful to you, you can [sponsor it](https://github.com/sponsors/muhammetalisongur).
+
 ## License
 
 [MIT](LICENSE). The extension logo is original. Assistant logos come from [LobeHub Icons](https://github.com/lobehub/lobe-icons) (MIT) and remain trademarks of their owners; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
